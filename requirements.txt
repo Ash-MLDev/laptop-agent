@@ -1,0 +1,7 @@
+psycopg[binary]
+pandas
+openpyxl
+python-dotenv
+openai
+pytest
+tzdata

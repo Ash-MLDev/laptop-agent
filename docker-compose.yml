@@ -1,3 +1,5 @@
+name: laptop-agent
+
 services:
   db:
     image: pgvector/pgvector:pg17

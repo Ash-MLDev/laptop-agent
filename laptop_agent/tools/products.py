@@ -2,6 +2,11 @@ from laptop_agent.db import connect
 
 DESCRIPTION_LIMIT = 500
 MAX_RESULTS = 10
+ALTERNATIVE_PRICE_RANGE = 0.2
+SORT_ORDERS = {
+    "price_asc": "price_uzs ASC",
+    "price_desc": "price_uzs DESC",
+}
 
 FLAG_WARNINGS = {
     "ram_unclear": "RAM in the source data was implausible and is hidden; check the description.",
@@ -26,9 +31,18 @@ def describe_spec(value, is_min: bool, unit: str) -> str:
     return f"{number} {unit}"
 
 
+def laptop_title(brand: str, model: str) -> str:
+    if brand == "Other":
+        return f"{model} (brand not specified)"
+    if brand.lower() in model.lower():
+        return model
+    return f"{brand} {model}"
+
+
 def laptop_card(row: dict, with_description: bool = False) -> dict:
     card = {
         "offer_no": row["offer_no"],
+        "title": laptop_title(row["brand"], row["model"]),
         "brand": row["brand"],
         "model": row["model"],
         "cpu": row["cpu"] or "not stated",
@@ -60,6 +74,8 @@ def search_laptops(
     brand: str | None = None,
     text: str | None = None,
     in_stock_only: bool = True,
+    known_specs_only: bool = False,
+    sort: str = "price_asc",
     limit: int = 5,
 ) -> dict:
     conditions = ["NOT 'price_suspicious' = ANY(data_flags)"]
@@ -91,17 +107,37 @@ def search_laptops(
         params["text"] = text
     if in_stock_only:
         conditions.append("available_qty > 0")
+    if known_specs_only:
+        conditions.append("brand <> 'Other' AND cpu IS NOT NULL")
 
     params["limit"] = max(1, min(limit, MAX_RESULTS))
     sql = (
         "SELECT * FROM laptops_available WHERE "
         + " AND ".join(conditions)
-        + " ORDER BY price_uzs LIMIT %(limit)s"
+        + f" ORDER BY {SORT_ORDERS.get(sort, SORT_ORDERS['price_asc'])} LIMIT %(limit)s"
     )
 
     with connect() as conn:
         rows = conn.execute(sql, params).fetchall()
     return {"count": len(rows), "results": [laptop_card(row) for row in rows]}
+
+
+def recommend_laptops(
+    max_price: int,
+    min_ram_gb: float | None = None,
+    min_screen: float | None = None,
+    max_screen: float | None = None,
+    limit: int = 3,
+) -> dict:
+    return search_laptops(
+        max_price=max_price,
+        min_ram_gb=min_ram_gb,
+        min_screen=min_screen,
+        max_screen=max_screen,
+        known_specs_only=True,
+        sort="price_desc",
+        limit=limit,
+    )
 
 
 def get_laptop(offer_no: str) -> dict:
@@ -114,7 +150,26 @@ def get_laptop(offer_no: str) -> dict:
             "offer_no": offer_no,
             "message": "No laptop with this offer number in the database.",
         }
-    return {"found": True, **laptop_card(row, with_description=True)}
+    card = {"found": True, **laptop_card(row, with_description=True)}
+    if card["available_qty"] == 0:
+        card["alternatives"] = find_alternatives(row)
+    return card
+
+
+def find_alternatives(row: dict) -> list[dict]:
+    price = row["price_uzs"]
+    filters = {
+        "min_price": int(price * (1 - ALTERNATIVE_PRICE_RANGE)),
+        "max_price": int(price * (1 + ALTERNATIVE_PRICE_RANGE)),
+        "min_ram_gb": row["ram_gb"],
+        "known_specs_only": True,
+        "limit": 3,
+    }
+    same_brand = search_laptops(brand=row["brand"], **filters)["results"]
+    any_brand = search_laptops(**filters)["results"]
+    chosen_offers = {laptop["offer_no"] for laptop in same_brand}
+    others = [laptop for laptop in any_brand if laptop["offer_no"] not in chosen_offers]
+    return (same_brand + others)[:3]
 
 
 def compare_laptops(offer_nos: list[str]) -> dict:

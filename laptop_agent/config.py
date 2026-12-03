@@ -15,6 +15,7 @@ DB = {
     "user": os.getenv("POSTGRES_USER", "sample_user"),
     "password": os.getenv("POSTGRES_PASSWORD", "sample_password"),
     "dbname": os.getenv("POSTGRES_DB", "laptops_db"),
+    "connect_timeout": 15,
 }
 
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1")

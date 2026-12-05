@@ -175,6 +175,7 @@ def read_policies() -> list[dict]:
 
 
 def import_warehouse() -> None:
+    # shortcut: the upsert resets stock_qty to the Excel value and undoes completed sales; add a stock movements table if stock gets a second source
     laptops = read_laptops()
     policies = read_policies()
 

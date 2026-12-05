@@ -19,11 +19,10 @@ PRICE = re.compile(r"\b(\d{1,3}(?:[ ,.]\d{3})+|\d{4,}) ?(?:UZS|сум|so['‘’
 SPACES = str.maketrans({" ": " ", " ": " ", " ": " "})
 # "User Agreement, clause 6.5.1", also without the comma, or a bare "clause 6.5.2" after an earlier document name,
 # or a list "clause 6.6.3, 6.6.4": list items need a dot, so "clause 6.5.1, 10 days" is not read as clause 10.
-# Russian answers write "«User Agreement», пункт 6.6.1" despite the prompt, so that form is checked too.
-CITATION = re.compile(
-    "(?:(" + "|".join(re.escape(name) for name in DOCUMENTS.values()) + r")[»\"]?,? )?(?:clauses?|пункт\w*|п\.) ?"
-    r"(\d+(?:\.\d+)*(?:(?:, ?| and | и | va )\d+(?:\.\d+)+)*)"
-)
+# Russian and Uzbek answers write "«User Agreement», пункт 6.6.1" or "6.6.1-band" despite the prompt, so those are checked too.
+CITED_DOCUMENT = "(?:(" + "|".join(re.escape(name) for name in DOCUMENTS.values()) + r")[»\"]?,? )?"
+CLAUSE_LIST = r"\d+(?:\.\d+)*(?:(?:, ?| and | и | va )\d+(?:\.\d+)+)*"
+CITATION = re.compile(CITED_DOCUMENT + rf"(?:(?:clauses?|пункт\w*|п\.) ?({CLAUSE_LIST})|({CLAUSE_LIST})-band)")
 CLAUSE_NUMBER = re.compile(r"\d+(?:\.\d+)*")
 NOT_IN_TERMS = (
     "The shop's trade terms do not answer this question, so I cannot answer it. / "
@@ -300,8 +299,8 @@ def find_unverified_citations(answer: str, tool_outputs: list[str]) -> list[str]
     # a cited clause must be one that search_trade_terms returned in this turn, in the JSON form run_turn stores
     evidence = " ".join(tool_outputs)
     unverified = []
-    for document, numbers in CITATION.findall(answer):
-        for clause in CLAUSE_NUMBER.findall(numbers):
+    for document, word_first, number_first in CITATION.findall(answer):
+        for clause in CLAUSE_NUMBER.findall(word_first or number_first):
             # without a document name, the clause number must have been returned under some document
             needle = f'"document": "{document}", "clause": "{clause}"' if document else f'"clause": "{clause}"'
             if needle not in evidence:
@@ -367,7 +366,8 @@ def run_turn(session_id: str, user_message: str) -> str:
                     messages.append({"role": "user", "content": EMPTY_ANSWER_NOTE})
                     continue
                 unverified = find_unverified_facts(answer, tool_outputs) + find_unverified_citations(answer, tool_outputs)
-                uncited = searched_terms and not CITATION.search(answer)
+                # the "6.5.1-band" form is verified but still sent back for the required "(Document, clause N)" form
+                uncited = searched_terms and not any(word_first for _, word_first, _ in CITATION.findall(answer))
                 if (unverified or uncited) and not corrected:
                     log.warning("answer sent back: unverified %s, uncited %s", unverified, uncited)
                     corrected = True

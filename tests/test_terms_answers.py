@@ -87,6 +87,12 @@ def test_russian_citations_are_checked():
     assert agent.find_unverified_citations(answer, evidence) == ["clause 6.6.7", "clause 6.6.8"]
 
 
+def test_uzbek_citations_are_checked():
+    evidence = ['{"clauses": [{"document": "User Agreement", "clause": "6.6.1", "text": "..."}]}']
+    answer = "Mumkin (User Agreement, 6.6.1-band). Shuningdek 6.6.1 va 6.6.7-bandlar, 9-bandga qarang. 3 dona band qilaman."
+    assert agent.find_unverified_citations(answer, evidence) == ["clause 6.6.7", "clause 9"]
+
+
 def test_every_clause_of_a_cited_list_is_checked():
     evidence = ['{"clauses": [{"document": "User Agreement", "clause": "6.6.3", "text": "..."}]}']
     answer = "(User Agreement, clause 6.6.3, 6.6.4), clauses 6.6.3 and 6.6.9. Per clause 6.6.3, 14 days."

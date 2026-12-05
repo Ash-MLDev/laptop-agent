@@ -14,9 +14,17 @@ log = logging.getLogger(__name__)
 MAX_STEPS = 6
 TOOL_LOG_LIMIT = 2000
 OFFER_NUMBER = re.compile(r"\bSO\d+\b", re.IGNORECASE)
-PRICE = re.compile(r"\b\d{1,3}(?: \d{3})+ UZS\b")
-# "User Agreement, clause 6.5.1", also without the comma, or a bare "clause 6.5.2" after an earlier document name
-CITATION = re.compile("(?:(" + "|".join(re.escape(name) for name in DOCUMENTS.values()) + r"),? )?clause (\d+(?:\.\d+)*)")
+# any amount followed by a currency word, in any common grouping, so an invented price in another format is caught too
+PRICE = re.compile(r"\b(\d{1,3}(?:[ ,.]\d{3})+|\d{4,}) ?(?:UZS|сум|so['‘’ʻ]?m|sum)\b", re.IGNORECASE)
+SPACES = str.maketrans({" ": " ", " ": " ", " ": " "})
+# "User Agreement, clause 6.5.1", also without the comma, or a bare "clause 6.5.2" after an earlier document name,
+# or a list "clause 6.6.3, 6.6.4": list items need a dot, so "clause 6.5.1, 10 days" is not read as clause 10.
+# Russian answers write "«User Agreement», пункт 6.6.1" despite the prompt, so that form is checked too.
+CITATION = re.compile(
+    "(?:(" + "|".join(re.escape(name) for name in DOCUMENTS.values()) + r")[»\"]?,? )?(?:clauses?|пункт\w*|п\.) ?"
+    r"(\d+(?:\.\d+)*(?:(?:, ?| and | и | va )\d+(?:\.\d+)+)*)"
+)
+CLAUSE_NUMBER = re.compile(r"\d+(?:\.\d+)*")
 NOT_IN_TERMS = (
     "The shop's trade terms do not answer this question, so I cannot answer it. / "
     "В условиях торговли магазина нет ответа на этот вопрос, поэтому ответить не могу. / "
@@ -259,35 +267,45 @@ TOOL_FUNCTIONS = {
 SESSION_TOOLS = {"prepare_booking", "prepare_change", "prepare_cancellation", "my_bookings"}
 
 
-def run_tool(name: str, arguments: str, session_id: str) -> dict:
+def run_tool(name: str, arguments: str, session_id: str, user_message: str = "") -> dict:
     if name not in TOOL_FUNCTIONS:
         return {"error": f"Unknown tool {name}"}
     try:
         kwargs = json.loads(arguments or "{}")
         if name in SESSION_TOOLS:
             kwargs["session_id"] = session_id
+        if name == "search_trade_terms":
+            # the model's rewritten query can drop what was asked, so the client's own words are searched too
+            kwargs["client_message"] = user_message
         return TOOL_FUNCTIONS[name](**kwargs)
     except Exception as error:
         log.exception("tool %s failed", name)
         return {"error": f"{type(error).__name__}: {error}"}
 
 
+def extract_facts(text: str) -> list[str]:
+    text = text.translate(SPACES)
+    offers = [number.upper() for number in OFFER_NUMBER.findall(text)]
+    prices = [re.sub(r"\D", "", amount) + " UZS" for amount in PRICE.findall(text)]
+    return offers + prices
+
+
 def find_unverified_facts(answer: str, tool_outputs: list[str]) -> list[str]:
-    evidence = " ".join(tool_outputs).upper()
-    answer = answer.replace("\u00a0", " ")
-    facts = [number.upper() for number in OFFER_NUMBER.findall(answer)] + PRICE.findall(answer)
-    return [fact for fact in facts if fact.upper() not in evidence]
+    # exact match against values the tools returned: a substring check let "5 000 000" pass on "15 000 000"
+    allowed = set(extract_facts(" ".join(tool_outputs)))
+    return [fact for fact in extract_facts(answer) if fact not in allowed]
 
 
 def find_unverified_citations(answer: str, tool_outputs: list[str]) -> list[str]:
     # a cited clause must be one that search_trade_terms returned in this turn, in the JSON form run_turn stores
     evidence = " ".join(tool_outputs)
     unverified = []
-    for document, clause in CITATION.findall(answer):
-        # without a document name, the clause number must have been returned under some document
-        needle = f'"document": "{document}", "clause": "{clause}"' if document else f'"clause": "{clause}"'
-        if needle not in evidence:
-            unverified.append(f"{document}, clause {clause}" if document else f"clause {clause}")
+    for document, numbers in CITATION.findall(answer):
+        for clause in CLAUSE_NUMBER.findall(numbers):
+            # without a document name, the clause number must have been returned under some document
+            needle = f'"document": "{document}", "clause": "{clause}"' if document else f'"clause": "{clause}"'
+            if needle not in evidence:
+                unverified.append(f"{document}, clause {clause}" if document else f"clause {clause}")
     return unverified
 
 
@@ -336,61 +354,64 @@ def run_turn(session_id: str, user_message: str) -> str:
     corrected = False
     searched_terms = False
 
-    for _ in range(MAX_STEPS):
-        reply = chat(messages, tools=TOOLS)
+    try:
+        for _ in range(MAX_STEPS):
+            reply = chat(messages, tools=TOOLS)
 
-        if not reply.tool_calls:
-            answer = reply.content or ""
-            if not answer.strip() and not corrected:
-                # the model sometimes puts its whole answer in its hidden reasoning and returns no text
-                log.warning("empty answer, asking again")
-                corrected = True
-                messages.append({"role": "user", "content": EMPTY_ANSWER_NOTE})
-                continue
-            unverified = find_unverified_facts(answer, tool_outputs) + find_unverified_citations(answer, tool_outputs)
-            uncited = searched_terms and not CITATION.search(answer)
-            if (unverified or uncited) and not corrected:
-                log.warning("answer sent back: unverified %s, uncited %s", unverified, uncited)
-                corrected = True
-                messages.append({"role": "assistant", "content": answer})
-                messages.append({"role": "user", "content": correction_message(unverified) if unverified else CITATION_NOTE})
-                continue
-            if unverified:
-                answer = FALLBACK_ANSWER
-            elif not answer.strip():
-                answer = FALLBACK_ERROR
-            elif uncited:
-                # shortcut: a clarifying question after a terms search is refused too; tell them apart if that happens often
-                log.warning("uncited trade-terms answer replaced: %s", answer)
-                answer = NOT_IN_TERMS
-            return finish(session_id, answer, prefix)
+            if not reply.tool_calls:
+                answer = reply.content or ""
+                if not answer.strip() and not corrected:
+                    # the model sometimes puts its whole answer in its hidden reasoning and returns no text
+                    log.warning("empty answer, asking again")
+                    corrected = True
+                    messages.append({"role": "user", "content": EMPTY_ANSWER_NOTE})
+                    continue
+                unverified = find_unverified_facts(answer, tool_outputs) + find_unverified_citations(answer, tool_outputs)
+                uncited = searched_terms and not CITATION.search(answer)
+                if (unverified or uncited) and not corrected:
+                    log.warning("answer sent back: unverified %s, uncited %s", unverified, uncited)
+                    corrected = True
+                    messages.append({"role": "assistant", "content": answer})
+                    messages.append({"role": "user", "content": correction_message(unverified) if unverified else CITATION_NOTE})
+                    continue
+                if unverified:
+                    answer = FALLBACK_ANSWER
+                elif not answer.strip():
+                    answer = FALLBACK_ERROR
+                elif uncited:
+                    # shortcut: a clarifying question after a terms search is refused too; tell them apart if that happens often
+                    log.warning("uncited trade-terms answer replaced: %s", answer)
+                    answer = NOT_IN_TERMS
+                return finish(session_id, answer, prefix)
 
-        messages.append(
-            {
-                "role": "assistant",
-                "content": reply.content or "",
-                "tool_calls": [
-                    {
-                        "id": call.id,
-                        "type": "function",
-                        "function": {"name": call.function.name, "arguments": call.function.arguments},
-                    }
-                    for call in reply.tool_calls
-                ],
-            }
-        )
-        for call in reply.tool_calls:
-            searched_terms = searched_terms or call.function.name == "search_trade_terms"
-            result = run_tool(call.function.name, call.function.arguments, session_id)
-            result_text = json.dumps(result, ensure_ascii=False, default=str)
-            tool_outputs.append(result_text)
-            save_message(
-                session_id,
-                "tool",
-                f"{call.function.name}({call.function.arguments}) -> {result_text[:TOOL_LOG_LIMIT]}",
+            messages.append(
+                {
+                    "role": "assistant",
+                    "content": reply.content or "",
+                    "tool_calls": [
+                        {
+                            "id": call.id,
+                            "type": "function",
+                            "function": {"name": call.function.name, "arguments": call.function.arguments},
+                        }
+                        for call in reply.tool_calls
+                    ],
+                }
             )
-            if "summary" in result:
-                return finish(session_id, result["summary"], prefix)
-            messages.append({"role": "tool", "tool_call_id": call.id, "content": result_text})
-
+            for call in reply.tool_calls:
+                searched_terms = searched_terms or call.function.name == "search_trade_terms"
+                result = run_tool(call.function.name, call.function.arguments, session_id, user_message)
+                result_text = json.dumps(result, ensure_ascii=False, default=str)
+                tool_outputs.append(result_text)
+                save_message(
+                    session_id,
+                    "tool",
+                    f"{call.function.name}({call.function.arguments}) -> {result_text[:TOOL_LOG_LIMIT]}",
+                )
+                if "summary" in result:
+                    return finish(session_id, result["summary"], prefix)
+                messages.append({"role": "tool", "tool_call_id": call.id, "content": result_text})
+    except Exception:
+        # a model timeout or a dropped database must not end the chat
+        log.exception("turn failed")
     return finish(session_id, FALLBACK_ERROR)

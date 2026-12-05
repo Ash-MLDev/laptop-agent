@@ -81,11 +81,19 @@ def test_no_declines_summary(make_laptop, make_session):
     assert handle_reply(session_id, "yes", summary) is None
 
 
-def test_yes_to_summary_that_was_not_last_message(make_laptop, make_session):
+def test_yes_to_a_later_question_goes_to_the_model(make_laptop, make_session):
+    offer_no, session_id = make_laptop(), make_session()
+    summary = prepare_booking(session_id, offer_no, 1, NAME, PHONE, "en")["summary"]
+    assert handle_reply(session_id, "yes", "Shall I show cheaper models?") is None
+    assert count_bookings(offer_no) == 0
+    # the old summary is closed, so a later yes cannot book it
+    assert handle_reply(session_id, "yes", summary) is None
+
+
+def test_no_to_a_later_question_keeps_nothing_pending(make_laptop, make_session):
     offer_no, session_id = make_laptop(), make_session()
     prepare_booking(session_id, offer_no, 1, NAME, PHONE, "en")
-    answer = handle_reply(session_id, "yes", "Our working hours are 09:00-20:00.")["answer"]
-    assert answer.startswith("The previous summary is no longer valid")
+    assert handle_reply(session_id, "no", "Do you need a bag too?") is None
     assert count_bookings(offer_no) == 0
 
 

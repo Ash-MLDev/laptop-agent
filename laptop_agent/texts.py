@@ -111,9 +111,9 @@ TEXTS = {
         "uz": "Rahmat, roziligingiz saqlandi.",
     },
     "refreshed": {
-        "en": "The previous summary is no longer valid (more than 15 minutes passed, it was not the last message, or the price or stock changed). Here is an updated one:",
-        "ru": "Предыдущая сводка больше не действует (прошло больше 15 минут, она была не последним сообщением или изменились цена или остаток). Вот обновлённая:",
-        "uz": "Oldingi ma'lumotlar endi amal qilmaydi (15 daqiqadan ko'p o'tdi, u oxirgi xabar emas edi yoki narx yoki qoldiq o'zgardi). Mana yangilangani:",
+        "en": "The previous summary is no longer valid (more than 15 minutes passed, or the price or stock changed). Here is an updated one:",
+        "ru": "Предыдущая сводка больше не действует (прошло больше 15 минут или изменились цена или остаток). Вот обновлённая:",
+        "uz": "Oldingi ma'lumotlar endi amal qilmaydi (15 daqiqadan ko'p o'tdi yoki narx yoki qoldiq o'zgardi). Mana yangilangani:",
     },
     "refresh_failed": {
         "en": "The previous summary is no longer valid, and this action is no longer possible (for example, the laptop is out of stock or the booking is no longer active). Nothing was saved. Tell me what you would like to do.",

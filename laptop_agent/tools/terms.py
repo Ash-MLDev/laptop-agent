@@ -11,8 +11,12 @@ SEARCH = """
 """
 
 
-def search_trade_terms(query: str) -> dict:
-    vector = embed([query])[0]
+def search_trade_terms(query: str, client_message: str | None = None) -> dict:
+    # the model's Russian query first, then the clauses only the client's own words found (bge-m3 reads all three languages)
+    texts = [query, client_message] if client_message else [query]
+    clauses = {}
     with connect() as conn:
-        rows = conn.execute(SEARCH, (str(vector), TOP_CLAUSES)).fetchall()
-    return {"clauses": rows}
+        for vector in embed(texts):
+            for row in conn.execute(SEARCH, (str(vector), TOP_CLAUSES)).fetchall():
+                clauses.setdefault((row["document"], row["clause"]), row)
+    return {"clauses": list(clauses.values())}

@@ -189,12 +189,17 @@ def handle_reply(session_id: str, text: str, last_assistant: str) -> dict | None
         if action is None:
             return None
 
+        if action["shown_text"] not in last_assistant:
+            # the yes/no answers a later question, not this summary: let the model handle it
+            close_action(conn, action, "superseded")
+            return None
+
         if reply == "no":
             close_action(conn, action, "declined")
             key = "consent_declined" if action["kind"] == "consent" else "declined"
             return {"answer": texts.render(key, action["language"])}
 
-        if not action["is_stale"] and action["shown_text"] in last_assistant:
+        if not action["is_stale"]:
             result = EXECUTORS[action["kind"]](conn, action, text)
             if result is not None:
                 close_action(conn, action, "done")

@@ -68,3 +68,25 @@ def test_search_trade_terms_returns_closest_clause_first(monkeypatch):
     finally:
         with connect() as conn:
             conn.execute("DELETE FROM term_clauses WHERE document = 'Test document'")
+
+
+def test_search_trade_terms_adds_what_the_client_message_finds(monkeypatch):
+    def unit_vector(position: int) -> list[float]:
+        return [1.0 if i == position else 0.0 for i in range(1024)]
+
+    with connect() as conn:
+        conn.execute("DELETE FROM term_clauses WHERE document = 'Test document'")
+        # 6 clauses near the query, then one only the client's words point at
+        for position in range(7):
+            conn.execute(
+                "INSERT INTO term_clauses (document, clause, text, embedding) VALUES ('Test document', %s, 'x', %s::vector)",
+                (f"1.{position}", str([1.0] * 3 + [0.0] * 1021 if position < 6 else unit_vector(1000))),
+            )
+    monkeypatch.setattr(terms, "embed", lambda texts: [[1.0] * 3 + [0.0] * 1021, unit_vector(1000)][: len(texts)])
+    try:
+        found = [row["clause"] for row in terms.search_trade_terms("query", "client words")["clauses"]]
+        assert "1.6" in found
+        assert len(found) == len(set(found))
+    finally:
+        with connect() as conn:
+            conn.execute("DELETE FROM term_clauses WHERE document = 'Test document'")

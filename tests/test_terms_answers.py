@@ -28,7 +28,7 @@ def fake_model(monkeypatch, clauses: list[dict], answer: str, first_answers: tup
         + [SimpleNamespace(content=text, tool_calls=None) for text in first_answers]
     )
     monkeypatch.setattr(agent, "chat", lambda messages, tools: next(replies, SimpleNamespace(content=answer, tool_calls=None)))
-    monkeypatch.setitem(agent.TOOL_FUNCTIONS, "search_trade_terms", lambda query: {"clauses": clauses})
+    monkeypatch.setitem(agent.TOOL_FUNCTIONS, "search_trade_terms", lambda query, client_message: {"clauses": clauses})
 
 
 def test_terms_answer_without_citation_is_refused(monkeypatch, session_id):
@@ -60,7 +60,34 @@ def test_citation_in_another_form_is_asked_again(monkeypatch, session_id):
     assert agent.run_turn(session_id, "Qaytarsam bo'ladimi?") == answer
 
 
+def test_fact_check_needs_exact_values():
+    evidence = ['{"offer_no": "SO12345", "price": "15 000 000 UZS"}']
+    assert agent.find_unverified_facts("SO12345 costs 15 000 000 UZS, or 15 000 000 сум", evidence) == []
+    assert agent.find_unverified_facts("SO1234 costs 5 000 000 UZS", evidence) == ["SO1234", "5000000 UZS"]
+    assert agent.find_unverified_facts("It costs 9 999 999 сум or 8,000,000 so'm", evidence) == ["9999999 UZS", "8000000 UZS"]
+
+
+def test_model_error_gives_fallback_answer(monkeypatch, session_id):
+    def broken(messages, tools):
+        raise TimeoutError("model timed out")
+
+    monkeypatch.setattr(agent, "chat", broken)
+    assert agent.run_turn(session_id, "Hello") == agent.FALLBACK_ERROR
+
+
 def test_citations_in_looser_forms_are_checked_too():
     evidence = ['{"clauses": [{"document": "User Agreement", "clause": "6.5.1", "text": "..."}]}']
     answer = "10 days (User Agreement, clause 6.5.1; clause 6.5.2). Not returnable: User Agreement clause 6.5.5."
     assert agent.find_unverified_citations(answer, evidence) == ["clause 6.5.2", "User Agreement, clause 6.5.5"]
+
+
+def test_russian_citations_are_checked():
+    evidence = ['{"clauses": [{"document": "User Agreement", "clause": "6.6.1", "text": "..."}]}']
+    answer = "Согласно «User Agreement», пункт 6.6.1, можно. См. также пункты 6.6.1 и 6.6.7, п. 6.6.8."
+    assert agent.find_unverified_citations(answer, evidence) == ["clause 6.6.7", "clause 6.6.8"]
+
+
+def test_every_clause_of_a_cited_list_is_checked():
+    evidence = ['{"clauses": [{"document": "User Agreement", "clause": "6.6.3", "text": "..."}]}']
+    answer = "(User Agreement, clause 6.6.3, 6.6.4), clauses 6.6.3 and 6.6.9. Per clause 6.6.3, 14 days."
+    assert agent.find_unverified_citations(answer, evidence) == ["User Agreement, clause 6.6.4", "clause 6.6.9"]

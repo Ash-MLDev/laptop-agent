@@ -6,7 +6,7 @@ It answers in the client's language: Uzbek, Russian or English.
 
 - `DECISIONS.md`: why things are built this way
 - `demo/demo_log.txt`: a real run of the agent on the task's sample questions, including a full booking, a declined summary, a change, a cancellation and a restart
-- `demo/demo_video.mp4`: the screen recording of the demo
+- [`demo/demo_video.mp4`](https://github.com/Ash-MLDev/laptop-agent/raw/main/demo/demo_video.mp4): the screen recording of the demo (opens or downloads the video)
 
 ## Setup
 

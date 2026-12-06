@@ -54,33 +54,54 @@ python -m laptop_agent.staff expire               # expire bookings past their h
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    C[Client in CLI] --> T[agent.run_turn]
-    T --> H{confirmation.handle_reply<br/>is this a clear yes/no<br/>to the summary just shown?}
-    H -- yes / no --> X[code executes or declines<br/>in one transaction, no LLM]
-    H -- anything else --> L[LLM with 11 tools]
-    L --> P[product tools] --> V[(laptops_available view)]
-    L --> B[prepare_* booking tools] --> PA[(pending_actions)]
-    L --> R[search_trade_terms] --> TC[(term_clauses, pgvector)]
-    L --> G[get_policies] --> PO[(policies)]
-    L --> F{fact and citation check<br/>against this turn's tool results}
-    F -- passes --> A[answer]
-    F -- fails once --> L
-    F -- fails twice --> FB[safe fallback answer]
-    X --> BK[(bookings + booking_events)]
-```
+![One turn of the agent](docs/architecture.svg)
 
-One turn, in `laptop_agent/agent.py`:
+The diagram is drawn in Excalidraw: open `docs/architecture.excalidraw` at [excalidraw.com](https://excalidraw.com)
+to edit it.
 
-1. Save the client's message and expire old bookings.
-2. If the message is a clear yes or no and the latest assistant message was a pending summary, code handles it
-   (`confirmation.py`). The LLM is not asked. "Yes" re-checks price, stock and the 15-minute limit, then writes the
-   booking and its log event in one transaction.
-3. Otherwise the LLM gets the system prompt, the last 20 messages and the tools, and loops for up to 6 steps.
-4. A `prepare_*` tool returns a summary. It is shown to the client word for word, and the turn ends.
-5. Before an answer is shown, code checks that every offer number, UZS price and clause citation in it came from a
-   tool result of this turn. If not, the answer goes back to the LLM once, then is replaced by a safe answer.
+### One turn, step by step
+
+A **turn** is one message from the client and one answer back. It is handled by `run_turn` in
+`laptop_agent/agent.py`. The numbers match the diagram.
+
+**1. Save the message and expire old bookings.**
+The message is stored in the `messages` table first, which is why the conversation survives a restart. Then every
+booking whose 48-hour hold has passed is switched from `confirmed` to `expired`, and the change is logged with actor
+`system`. Doing this at the start of each turn means no separate timer job is needed.
+
+**2. A clear "yes" or "no" is handled by code, not by the LLM.**
+If the message is exactly a short yes or no ("yes", "да", "ha", "no", "нет"...) and the agent's previous message was
+a booking summary, `confirmation.py` takes over and the LLM is not asked. On "yes" the code checks again, in the
+database, that the price is the same, enough stock is left, and the summary is less than 15 minutes old. Only then
+does it write the booking and its log entry ("confirmed by client") in **one transaction**: both are saved or
+neither is. If something changed, nothing is saved and the client gets a fresh summary. On "no", nothing is saved.
+This is the core safety rule: **only the client's own "yes" can create, change or cancel a booking**, and the LLM
+cannot fake or misread it.
+
+If the client answers a summary with something unclear, like "maybe", the LLM replies and code adds the same summary
+again under its answer, so the client's next "yes" still matches a summary that is on screen.
+
+**3. Everything else goes to the LLM.**
+For any other message ("show me laptops under 8 million", "can I return it?"), the LLM gets the system prompt (the
+rules it must follow), the last 20 messages, a note naming the language of the current message, and the 11 tools.
+It decides which tools to call (for example `search_laptops`), reads the results, and may call more. It has at most
+6 rounds, so it can never loop forever.
+
+**4. A booking summary is shown exactly as code wrote it.**
+To book, change or cancel, the LLM calls a `prepare_*` tool. The tool checks every field, builds the summary from a
+fixed template (`texts.py`) and stores it in `pending_actions` as "waiting for an answer". It saves **no booking**.
+The summary goes to the client word for word and the turn ends, so the LLM cannot reword it, add a wrong price, or
+claim the booking is already made. The client's reply comes back as step 2 of the next turn.
+
+**5. Every answer is fact-checked before the client sees it.**
+Code scans the LLM's answer for offer numbers (SO...), prices in UZS and clause citations ("User Agreement, clause
+6.5.1"). Each one must appear in what the tools returned **in this same turn**, so the LLM cannot invent a price or
+quote a clause it never retrieved. If something does not match, the answer goes back to the LLM once with the
+reason, and it rewrites the answer. If the rewrite fails too, the client gets a fixed safe message ("Sorry, I could
+not verify the details...") instead of a possibly wrong answer.
+
+In short: the LLM does the talking and chooses the tools, but code controls the parts that must never go wrong:
+writing bookings, what the summary says, and which facts reach the client.
 
 ### Code map
 

@@ -264,3 +264,14 @@ def test_completed_booking_takes_stock(make_laptop, make_session):
     assert query_one("SELECT stock_qty FROM laptops WHERE offer_no = %s", (offer_no,))["stock_qty"] == 1
     assert available(offer_no) == 1
     assert complete_booking(booking_id).startswith(booking_id + ": cannot complete")
+
+
+def test_summary_written_by_the_model_is_never_shown(monkeypatch, make_laptop, make_session):
+    # live demo bug: the model wrote its own copy of a summary, so the client's "ha" confirmed nothing
+    offer_no, session_id = make_laptop(), make_session()
+    fake = prepare_booking(session_id, offer_no, 1, NAME, PHONE, "en")["summary"]
+    with connect() as conn:
+        conn.execute("DELETE FROM pending_actions WHERE session_id = %s", (session_id,))
+    monkeypatch.setattr(agent, "chat", lambda messages, tools: SimpleNamespace(content=fake, tool_calls=None))
+    assert agent.run_turn(session_id, "Book it") == agent.FALLBACK_ANSWER
+    assert count_bookings(offer_no) == 0

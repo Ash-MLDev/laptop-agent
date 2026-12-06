@@ -3,6 +3,7 @@ import json
 import logging
 import re
 
+from laptop_agent import texts
 from laptop_agent.confirmation import handle_reply
 from laptop_agent.conversation import ensure_session, load_history, save_message
 from laptop_agent.ingest.trade_terms import DOCUMENTS
@@ -44,6 +45,17 @@ CYRILLIC = re.compile(r"[а-яё]", re.IGNORECASE)
 # shortcut: an English message with "o'clock" reads as Uzbek; use a language-ID library if real clients hit this
 UZBEK_LATIN = re.compile(r"[og][‘’'ʻʼ`](?![st]\b)[a-z]|(?:[aeiou]q|q[aeio])(?!u)", re.IGNORECASE)
 LANGUAGE_NAMES = {"en": "English", "ru": "Russian", "uz": "Uzbek"}
+# only code may show a summary: a model-written copy cannot be confirmed, so the client's yes would book nothing.
+# The markers are the heading and the closing question of each summary template, in every language.
+SUMMARY_MARKERS = [texts.TEXTS["booking_summary"][language].split("\n", 1)[0] for language in ("en", "ru", "uz")] + [
+    variant.rsplit("\n", 1)[-1]
+    for key in ("booking_summary", "change_summary", "cancel_summary", "consent_request")
+    for variant in texts.TEXTS[key].values()
+]
+WRITTEN_SUMMARY_NOTE = (
+    "System check: you wrote a booking summary yourself, and the client cannot confirm it. Only prepare_booking, "
+    "prepare_change and prepare_cancellation may show a summary: call the right tool now."
+)
 EMPTY_ANSWER_NOTE ="System check: your answer to the client was empty. Write the answer to the client now."
 FALLBACK_ERROR = "Sorry, I could not finish this request. Please rephrase it."
 FALLBACK_ANSWER = (
@@ -77,7 +89,7 @@ Trade terms (orders, payment, delivery, pickup points, returns, exchange, defect
 - The documents are Uzum Market's. Uzum's company details (name, tax ID, registration number, address) are not our shop's: if asked for our company details, say you do not have them.
 
 Booking, changing and cancelling:
-- Use prepare_booking, prepare_change and prepare_cancellation. They only prepare a summary; the system shows it to the client and saves nothing until the client replies yes. You never confirm anything yourself and never say a booking is made, changed or cancelled, or that a confirmation was sent or received.
+- Use prepare_booking, prepare_change and prepare_cancellation. They only prepare a summary; the system shows it to the client and saves nothing until the client replies yes. You never confirm anything yourself and never say a booking is made, changed or cancelled, or that a confirmation was sent or received. Never write a summary yourself: a booking request always goes to prepare_booking, in any language.
 - Before prepare_booking you need the offer number, the quantity, the client's full name and phone number (+998XXXXXXXXX). Ask for what is missing; never invent a name or phone.
 - If the client's words match several laptops, list them and ask the client to pick one by offer number. Never guess.
 - More than 3 units of one model cannot be booked (rule P04): explain it and ask the client to lower the quantity.
@@ -402,13 +414,17 @@ def run_turn(session_id: str, user_message: str) -> str:
                 unverified = find_unverified_facts(answer, tool_outputs) + find_unverified_citations(answer, tool_outputs)
                 # the "6.5.1-band" form is verified but still sent back for the required "(Document, clause N)" form
                 uncited = searched_terms and not any(word_first for _, word_first, _ in CITATION.findall(answer))
-                if (unverified or uncited) and not corrected:
-                    log.warning("answer sent back: unverified %s, uncited %s", unverified, uncited)
+                written_summary = any(marker in answer for marker in SUMMARY_MARKERS)
+                if (unverified or uncited or written_summary) and not corrected:
+                    log.warning(
+                        "answer sent back: unverified %s, uncited %s, written summary %s", unverified, uncited, written_summary
+                    )
                     corrected = True
                     messages.append({"role": "assistant", "content": answer})
-                    messages.append({"role": "user", "content": correction_message(unverified) if unverified else CITATION_NOTE})
+                    note = WRITTEN_SUMMARY_NOTE if written_summary else correction_message(unverified) if unverified else CITATION_NOTE
+                    messages.append({"role": "user", "content": note})
                     continue
-                if unverified:
+                if unverified or written_summary:
                     answer = FALLBACK_ANSWER
                 elif not answer.strip():
                     answer = FALLBACK_ERROR

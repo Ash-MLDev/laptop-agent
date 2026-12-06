@@ -5,7 +5,7 @@ trade agreements (RAG). It books, changes and cancels laptop bookings, but only 
 It answers in the client's language: Uzbek, Russian or English.
 
 - `DECISIONS.md`: why things are built this way
-- `DEMO.md`: the script for the screen recording, and `demo/demo_log.txt`: a real run of it
+- `demo/demo_log.txt`: a real run of the agent on the task's sample questions, including a full booking, a declined summary, a change, a cancellation and a restart
 
 ## Setup
 
@@ -35,7 +35,7 @@ python -m laptop_agent.cli <session_id>    # continue a conversation after a res
 Other commands:
 
 ```bash
-pytest                                     # 42 tests; 11 of them (pure logic) also run without the database
+pytest                                     # 43 tests; 11 of them (pure logic) also run without the database
 python -m evals.trade_terms                # retrieval rank of the expected clause, sample questions 13-18 in en/ru/uz
 python -m evals.trade_terms --agent        # the same questions through the full agent (about 10 minutes)
 python -m laptop_agent.staff complete BK-XXXXXX   # shop staff: client paid and collected, stock goes down

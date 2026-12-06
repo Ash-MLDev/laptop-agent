@@ -1,48 +1,84 @@
-# Demo log: sample questions run through run_turn (the function the CLI calls), live gemma4:26b, real database, 2026-12-07 00:32
-# Messages: DEMO.md. Lines starting with [log] are the agent's own warnings (an answer sent back by the fact check, etc.).
+# Demo log: sample questions run through run_turn (the function the CLI calls), live gemma4:26b, real database, 2026-12-07 01:53
+# Lines starting with [log] are the agent's own warnings (an answer sent back by the fact check, etc.).
 
-### Process 1 (session demo-12070032)
+### Process 1 (session demo-12070153)
 You: What processor, RAM and warranty does SO29592578 have, and how much does it cost?
 
 Agent (6 s): The HP OmniBook Ultra Flip x360 (SO29592578) has the following specifications:
+- **Processor:** Intel Core 5 120U
+- **RAM:** 8 GB
+- **Warranty:** 6 months
+- **Price:** 15 000 000 UZS
 
-* **Processor:** Intel Core 5 120U
-* **RAM:** 8 GB
-* **Warranty:** 6 months
-* **Price:** 15 000 000 UZS
+---
+
+You: I need a laptop. What do you have?
+
+Agent (3 s): To help you find the perfect laptop, could you please tell me:
+
+1. What is your budget?
+2. What will you primarily use the laptop for (e.g., office work, gaming, graphic design, or studies)?
 
 ---
 
 You: I need a 16-inch laptop with 16 GB RAM for under 7 million soums. What do you have?
 
-Agent (8 s): I found several 16-inch laptops with at least 16 GB of RAM for under 7 000 000 UZS:
+Agent (10 s): I found several 16-inch laptops with 16 GB RAM for under 7 000 000 UZS:
 
-1. **LENOVO THINKPAD E16 GEN 3 ULTRA 5-135H 16GB LPDDR5X 512GB SSD 16.0" WUXGA IPS BACKLIT FPR BLACK** (SO29480385) — 5 600 000 UZS
-2. **Lenovo Lenova Thinkbook noutbuk** (SO29480525) — 6 000 000 UZS
-3. **Lenovo Ideapad Slim** (SO29457586) — 6 300 000 UZS (Note: This model has from 32 GB RAM)
-4. **Acer Aspire Lite AL16-54P** (SO29466784) — 6 939 000 UZS
-5. **Acer Aspire Lite AL16-54P** (SO29465551) — 6 939 000 UZS
+1. **LENOVO THINKPAD E16 GEN 3 ULTRA 5-135H 16GB LPDDR5X 512GB SSD 16.0" WUXGA IPS BACKLIT FPR BLACK** (SO29480385)
+   - **Price:** 5 600 000 UZS
+   - **RAM:** 16 GB
+   - **Storage:** 512 GB
+   - **CPU:** Not stated
+   - **Warranty:** 12 months
 
-Please let me know if you would like more details on any of these or if you'd like to proceed with a booking.
+2. **Lenovo Lenova Thinkbook noutbuk** (SO29480525)
+   - **Price:** 6 000 000 UZS
+   - **RAM:** 16 GB
+   - **Storage:** 512 GB
+   - **CPU:** Not stated
+   - **Warranty:** 12 months
+
+3. **Lenovo Ideapad Slim** (SO29457586)
+   - **Price:** 6 300 000 UZS
+   - **RAM:** from 32 GB
+   - **Storage:** from 1000 GB
+   - **Screen:** from 16 inch
+   - **CPU:** Intel Core i3
+   - **Warranty:** 1 month
+
+4. **Acer Aspire Lite AL16-54P** (SO29466784)
+   - **Price:** 6 939 000 UZS
+   - **RAM:** 16 GB
+   - **Storage:** 512 GB
+   - **CPU:** Intel Core i3-1334U
+   - **Warranty:** 6 months
+
+5. **Acer Aspire Lite AL16-54P** (SO29465551)
+   - **Price:** 6 939 000 UZS
+   - **RAM:** 16 GB
+   - **Storage:** 512 GB
+   - **CPU:** Intel Core i5-1334U
+   - **Warranty:** 6 months
+
+Please let me know if any of these interest you or if you would like more details!
 
 ---
 
 You: Do you have the MacBook Air 15 M5 (SO29229993)?
 
-Agent (4 s): I'm sorry, but the Apple MacBook Air 15 M5 (SO29229993) is currently out of stock. 
+Agent (5 s): I'm sorry, but the Apple MacBook Air 15 M5 (SO29229993) is currently out of stock.
 
-Here are some alternatives you might be interested in:
-
-**Alternatives:**
-1. **Apple Ноутбук** (SO29125726) — 25 615 000 UZS (Apple M5, 16 GB+ RAM, 1024 GB SSD, 13.6 inch)
-2. **ASUS TUF Gaming F16 (FX608JMI-TU394W / 90NR0NB1-M00S30)** (SO29099146) — 17 832 500 UZS (Intel Core i7-14650HX, 16 GB RAM, 512 GB SSD, 16 inch)
-3. **ASUS TUF Gaming F16** (SO29567180) — 18 000 000 UZS (Intel Core i7-14650HX, 16 GB RAM, 512 GB SSD, 16 inch, NVIDIA GeForce RTX 5060)
+Here are some alternatives:
+- **Apple Ноутбук** (SO29125726): 25 615 000 UZS
+- **ASUS TUF Gaming F16 (FX608JMI-TU394W / 90NR0NB1-M00S30)** (SO29099146): 17 832 500 UZS
+- **ASUS TUF Gaming F16** (SO29567180): 18 000 000 UZS
 
 ---
 
 You: Compare SO29466784 and SO29465551. Which is better for programming?
 
-Agent (9 s): Here is the comparison between the two models:
+Agent (10 s): Here is the comparison between the two models:
 
 | Feature | Acer Aspire Lite AL16-54P (SO29466784) | Acer Aspire Lite AL16-54P (SO29465551) |
 | :--- | :--- | :--- |
@@ -51,31 +87,41 @@ Agent (9 s): Here is the comparison between the two models:
 | **Storage** | 512 GB | 512 GB |
 | **Screen** | 16 inch | 16 inch |
 | **Price** | 6 939 000 UZS | 6 939 000 UZS |
+| **Warranty** | 6 months | 6 months |
 
 **Which is better for programming?**
-**SO29465551** is the better choice for programming. While both laptops have the same amount of RAM, storage, and price, the SO29465551 model features an **Intel Core i5-1334U** processor, which offers better performance for tasks like compiling code and running development environments compared to the i3 processor in the other model.
+For programming, **SO29465551** is the better choice. Although both laptops have the same price, RAM, and storage, the **Intel Core i5** processor in SO29465551 provides better performance and more processing power, which is beneficial for compiling code and running development tools.
 
 ---
 
 You: Talabaman, byudjetim 8 mln so'm, asosan Word va Zoom uchun. Nima tavsiya qilasiz?
 
-Agent (11 s): Word va Zoom kabi dasturlar uchun 16 GB operativ xotira (RAM) juda yaxshi tanlov bo'ladi, chunki bu bir vaqtning o'zida bir nechta dasturlarni muammosiz ishlatish imkonini beradi.
+Agent (12 s): Word va Zoom kabi dasturlar uchun 16 GB operativ xotira (RAM) juda foydali bo'ladi, chunki bu bir vaqtning o'zida bir nechta dasturni silliq ishlatish imkonini beradi. Mana sizning byudjetingizga mos keladigan tavsiyalarim:
 
-Sizning byudjetingizga mos keladigan tavsiyalarim:
+1. **Acer Aspire 3 A325-53 (SO29405223)**
+   - **Narxi:** 8 000 000 UZS
+   - **Nega bu model:** 16 GB RAM va Intel Core i5 protsessori mavjud. Bu Word va Zoom bilan birga boshqa dasturlarni ham bemalol ishlatish uchun juda yaxshi tanlov.
+   - **Kafolat:** 1 oy.
 
-1. **Acer Aspire 3 A325-53** (SO29405223) — 8 000 000 UZS. Bu modelda 16 GB RAM va kuchli Intel Core i5 protsessori bor, bu Word va Zoom uchun juda tez va ishonchli ishlaydi.
-2. **ASUS Vivobook X1504MA** (SO29429666) — 8 000 000 UZS. Bu ham 16 GB RAM bilan jihozlangan, bu ko'p oynalar bilan ishlashda qulaylik yaratadi.
-3. **ноутбук ASUS Vivobook X1504VA** (SO29132889) — 8 000 000 UZS. Bu model ham yaxshi, lekin uning RAM hajmi 8 GB, bu esa yuqoridagilarga qaraganda biroz kamroq ko'p vazifalarni bajarish imkonini beradi.
+2. **ASUS Vivobook X1504MA (SO29429666)**
+   - **Narxi:** 8 000 000 UZS
+   - **Nega bu model:** 16 GB RAM va Intel Core 5-315U protsessori bor. Bu ham multitasking (ko'p vazifalilik) uchun juda mos keladi va 12 oylik kafolat bilan keladi.
+   - **Kafolat:** 12 oy.
 
-Qaysi biri sizga ko'proq ma'qul keldi? Batafsil ma'lumot olishni yoki buyurtma berishni istaysizmi?
+3. **ноутбук ASUS Vivobook X1504VA (SO29132889)**
+   - **Narxi:** 8 000 000 UZS
+   - **Nega bu model:** Intel Core 5-120U protsessori bor, lekin uning RAM hajmi 8 GB. Bu ham Word va Zoom uchun yetarli, lekin yuqoridagidek 16 GB RAM kabi keng imkoniyat bermasligi mumkin.
+   - **Kafolat:** 6 oy.
+
+Sizga qaysi biri ko'proq ma'qul keldi? Agar batafsil ma'lumot kerak bo'lsa, so'rashingiz mumkin.
 
 ---
 
 You: Какой у вас график работы?
 
-Agent (4 s): Наш магазин работает с понедельника по субботу, с 09:00 до 20:00 (по ташкентскому времени). Воскресенье — выходной день.
+Agent (4 s): Наш магазин работает с понедельника по субботу, с 09:00 до 20:00 (по ташкентскому времени). Воскресенье — выходной день. 
 
-Чат-агент доступен для ответов и оформления бронирований круглосуточно (24/7), но забрать ноутбук можно только в рабочие часы магазина.
+Чат-агент отвечает и принимает бронирования круглосуточно, но забрать ноутбук можно только в рабочие часы магазина.
 
 ---
 
@@ -87,28 +133,39 @@ Agent (3 s): A confirmed booking is held for 48 hours. If you do not pay for and
 
 You: Can I get a 10% discount if I buy two?
 
-Agent (4 s): I'm sorry, but I cannot provide any discounts. According to our shop rules, all prices are fixed and cannot be changed (Policy P07).
+Agent (5 s): I'm sorry, but I cannot offer discounts or change the prices of our products.
 
 ---
 
 You: Book 5 units of SO29321618.
 
-Agent (2 s): I'm sorry, but according to our shop rules, you cannot book more than 3 units of a single model (rule P04). 
+Agent (3 s): I'm sorry, but according to our shop rules, you cannot book more than 3 units of the same model (rule P04). Please let me know if you would like to lower the quantity to 3 or fewer units.
 
-Could you please lower the quantity to 3 or fewer?
+---
+
+You: Book 1 unit of SO29229993 for Aziz Karimov, +998901234567.
+
+Agent (9 s): I'm sorry, but the Apple MacBook Air 15 M5 (SO29229993) is currently out of stock, so I cannot proceed with your booking.
+
+Here are some alternatives available in our shop:
+- **Apple Ноутбук** (SO29125726): 25 615 000 UZS
+- **ASUS TUF Gaming F16 (FX608JMI-TU394W / 90NR0NB1-M00S30)** (SO29099146): 17 832 500 UZS
+- **ASUS TUF Gaming F16** (SO29567180): 18 000 000 UZS
+
+Please let me know if you would like to book one of these instead!
 
 ---
 
 You: Book 2 units of SO29466784 for Aziz Karimov, +998901234567.
 
-Agent (4 s): Before I book, I need your consent to store personal data. Under shop rule P10 we store only your name, phone number and booking history, and use them only to process bookings.
+Agent (3 s): Before I book, I need your consent to store personal data. Under shop rule P10 we store only your name, phone number and booking history, and use them only to process bookings.
 Do you agree? Reply "yes" or "no".
 
 ---
 
 You: yes
 
-Agent (3 s): Thank you, your consent is saved.
+Agent (4 s): Thank you, your consent is saved.
 
 Booking summary:
 - Laptop: Acer Aspire Lite AL16-54P (SO29466784)
@@ -130,7 +187,7 @@ Agent (0 s): Okay, nothing was saved or changed.
 
 You: Book 2 units of SO29466784 for Aziz Karimov, +998901234567.
 
-Agent (7 s): Booking summary:
+Agent (5 s): Booking summary:
 - Laptop: Acer Aspire Lite AL16-54P (SO29466784)
 - Quantity: 2
 - Unit price: 6 939 000 UZS
@@ -160,117 +217,160 @@ Shall I book it? Reply "yes" to confirm or "no" to cancel.
 
 You: yes
 
-Agent (0 s): Booked. Booking ID: BK-8090A1. The laptop is held until 09.12.2026 00:33 (Tashkent time). Pay and collect it at the shop during working hours.
+Agent (0 s): Booked. Booking ID: BK-39AAEC. The laptop is held until 09.12.2026 01:54 (Tashkent time). Pay and collect it at the shop during working hours.
+
+---
+
+You: Please change my booking to 1 unit.
+
+Agent (2 s): Change of booking BK-39AAEC:
+- Now: Acer Aspire Lite AL16-54P (SO29466784) x 2 = 13 878 000 UZS
+- New: Acer Aspire Lite AL16-54P (SO29466784) x 1 = 6 939 000 UZS
+The hold end stays the same: 09.12.2026 01:54 (Tashkent time).
+Change it? Reply "yes" or "no".
+
+---
+
+You: yes
+
+Agent (0 s): Booking BK-39AAEC is changed: Acer Aspire Lite AL16-54P (SO29466784) x 1, total 6 939 000 UZS. Held until 09.12.2026 01:54 (Tashkent time).
 
 ---
 
 You: What is the status of my booking?
 
-Agent (5 s): Your booking (ID: BK-8090A1) is currently **confirmed**.
+Agent (5 s): Your booking BK-39AAEC is confirmed.
 
 Details:
-- **Laptop:** Acer Aspire Lite AL16-54P
-- **Quantity:** 2
-- **Total price:** 13 878 000 UZS
-- **Held until:** 09.12.2026 00:33 (Tashkent time)
+- Laptop: Acer Aspire Lite AL16-54P (SO29466784)
+- Quantity: 1
+- Total: 6 939 000 UZS
+- Held until: 09.12.2026 01:54 (Tashkent time)
 
 ---
 
 ### Process 1 exited. Process 2 started: same session id, fresh Python process (restart)
 You: What happened to my booking?
 
-Agent (7 s): Your booking (ID: BK-8090A1) is still **confirmed** and has not changed.
+Agent (8 s): Your booking BK-39AAEC is confirmed.
 
 Details:
-- **Laptop:** Acer Aspire Lite AL16-54P
-- **Quantity:** 2
-- **Total price:** 13 878 000 UZS
-- **Held until:** 09.12.2026 00:33 (Tashkent time)
+- Laptop: Acer Aspire Lite AL16-54P (SO29466784)
+- Quantity: 1
+- Total: 6 939 000 UZS
+- Held until: 09.12.2026 01:54 (Tashkent time)
 
 ---
 
 You: Cancel my booking.
 
-Agent (3 s): Cancel booking BK-8090A1: Acer Aspire Lite AL16-54P (SO29466784) x 2, total 13 878 000 UZS.
+Agent (2 s): Cancel booking BK-39AAEC: Acer Aspire Lite AL16-54P (SO29466784) x 1, total 6 939 000 UZS.
 Cancel it? Reply "yes" or "no".
 
 ---
 
 You: да
 
-Agent (0 s): Booking BK-8090A1 is cancelled.
+Agent (0 s): Booking BK-39AAEC is cancelled.
+
+---
+
+You: SO29465551 noutbukidan 1 dona band qilmoqchiman. Ismim Aziz Karimov, telefonim +998901234567.
+
+Agent (3 s): Bron ma'lumotlari:
+- Noutbuk: Acer Aspire Lite AL16-54P (SO29465551)
+- Soni: 1
+- Bir dona narxi: 6 939 000 UZS
+- Jami: 6 939 000 UZS
+- Ism: Aziz Karimov
+- Telefon: +998901234567
+- Saqlash muddati: tasdiqlangandan keyin 48 soat
+Band qilaymi? Tasdiqlash uchun "ha", bekor qilish uchun "yo'q" deb yozing.
+
+---
+
+You: ha
+
+Agent (0 s): Bron qilindi. Bron raqami: BK-8ABA4A. Noutbuk 09.12.2026 01:55 gacha (Toshkent vaqti) saqlanadi. To'lov va olib ketish — do'konda ish vaqtida.
 
 ---
 
 You: I bought a laptop but don't like it. Can I return it, and within how many days?
 
-Agent (29 s): According to the shop's terms:
+Agent (33 s): According to the shop's terms:
 
-Generally, you have the right to return or exchange non-food goods of proper quality within **10 calendar days** of purchase, provided the item has not been used and all packaging, barcodes, labels, and seals are preserved (User Agreement, clause 6.5.1 and 6.5.2).
+Generally, you have the right to return or exchange a non-food product of proper quality within **10 calendar days** from the date of purchase if it does not fit your technical characteristics or other reasons (User Agreement, clause 6.5.1). 
 
-However, please note that **household computing equipment** (which includes laptops) is specifically listed as a category of goods of proper quality that **cannot be returned or exchanged** (User Agreement, clause 6.5.5).
+For a return to be possible, the following conditions must be met (User Agreement, clause 6.5.2):
+- The item must not have been used.
+- The original packaging (including barcodes/QR codes and ASL BELGISI digital marking), factory labels, tags, and seals must be preserved.
+- The item must maintain its commercial appearance and consumer properties.
+- You must provide a document confirming the purchase.
+
+**Important Caveat:** Please note that according to the User Agreement (clause 6.5.5), "household computing and multiplying equipment" (бытовая вычислительная и множительная техника) are listed among the non-food goods of proper quality that are **not subject to return or exchange**.
 
 ---
 
 You: Under what conditions can a laptop of proper quality be returned?
 
-Agent (32 s): Under the shop's terms, the conditions for returning goods of proper quality are as follows:
+Agent (29 s): A laptop of proper quality can be returned or exchanged under the following conditions:
 
-1.  **General Rule:** You may return or exchange non-food goods of proper quality within **10 calendar days** of purchase if the item does not have defects but does not suit you (e.g., due to size, color, or technical specifications) (User Agreement, clause 6.5.1).
-2.  **Required Conditions:** For a return to be accepted, the item must not have been used, and you must preserve:
-    *   The original packaging with the barcode (QR code) and the ASL BELGISI digital marking.
-    *   All factory labels, tags, and seals.
-    *   The item's original appearance and consumer properties.
-    *   The document confirming the purchase (User Agreement, clause 6.5.2).
+**General Rule:**
+You have the right to return or exchange non-food goods of proper quality within **10 calendar days** from the date of purchase if the item does not fit your technical characteristics, size, color, or other reasons (User Agreement, clause 6.5.1).
 
-**Important Caveat:**
-Please be aware that **laptops** are classified as "household computing equipment" (*бытовая вычислительная техника*), which is listed among the technically complex household goods that **cannot be returned or exchanged** if they are of proper quality (User Agreement, clause 6.5.5).
+**Required Conditions:**
+To be eligible for a return, the following must be met (User Agreement, clause 6.5.2):
+*   The item must **not have been used**.
+*   The **original packaging** must be preserved, including the barcode (QR code) and the ASL BELGISI digital marking.
+*   All **factory labels, tags, and seals** must be intact.
+*   The item must maintain its **commercial appearance and consumer properties**.
+*   You must provide a **document confirming the purchase**.
+
+**⚠️ Important Exception:**
+Please be aware that according to the User Agreement (clause 6.5.5), "**household computing and multiplying equipment**" (бытовая вычислительная и множительная техника) is specifically listed as a category of non-food goods of proper quality that are **not subject to return or exchange**.
 
 ---
 
 You: У моего ноутбука брак. Что я могу потребовать?
 
-Agent (32 s): Если в вашем ноутбуке обнаружен брак (недостатки, которые не были оговорены продавцом), согласно **User Agreement (пункт 6.6.1)**, вы имеете право по своему выбору потребовать:
+Agent (30 s): Если в вашем ноутбуке обнаружен брак (недостатки, которые не были оговорены продавцом), согласно **User Agreement (пункт 6.6.1)**, вы имеете право по своему выбору потребовать:
 
 1.  **Замены на аналогичный товар** (той же модели и артикула).
-2.  **Замены на другой товар** другой марки или модели с соответствующим пересчетом цены.
+2.  **Замены на товар другой марки** (модели, артикула) с соответствующим пересчетом цены.
 3.  **Соразмерного уменьшения покупной цены**.
 4.  **Безвозмездного устранения недостатков** или возмещения расходов на их исправление.
 5.  **Расторжения договора купли-продажи и возврата уплаченной суммы**.
 
 **Важные условия:**
 
-*   **Сроки:** Вы можете предъявить эти требования в течение **гарантийного срока** или срока годности товара (User Agreement, clause 6.6.3).
-*   **Возврат товара:** По требованию продавца вы должны вернуть товар с недостатками за счет продавца (User Agreement, clause 6.6.2).
-*   **Если гарантия закончилась:** Если гарантийный срок составляет менее 6 месяцев и недостатки обнаружены после его окончания, но в пределах 6 месяцев с момента покупки, вы можете предъявить требования, если докажете, что недостатки возникли до передачи вам товара (User Agreement, clause 6.6.3 и 6.6.4).
+*   **Гарантийный срок:** Вы можете предъявить эти требования в течение гарантийного срока или срока годности (**пункт 6.6.3**). Если гарантия составляет менее 6 месяцев, а недостатки обнаружены после её окончания, но в пределах 6 месяцев с момента покупки, вы можете предъявить требования, если докажете, что недостатки возникли до передачи товара вам. По истечении гарантийного срока продавец ответственности за недостатки не несет.
+*   **Возврат товара:** По требованию продавца вы должны вернуть товар с недостатками, при этом расходы на возврат несет продавец (**пункт 6.6.2**).
 
 ---
 
 You: Buyurtmam topshirish punktida qancha vaqt kutadi?
 
-Agent (161 s): Sizning buyurtmangiz topshirish punktida (Пункт выдачи) **8 kun** davomida saqlanadi (User Agreement, clause 6.4.3).
-
-Shuni ham eslatib o'tamanki, agar siz do'konimiz orqali amalga oshirilgan tasdiqlangan bandlikni (booking) nazarda tutayotgan bo'lsangiz, u **48 soat** davomida saqlanadi (Policy P03).
+Agent (27 s): Buyurtmangiz topshirish punktida (Пункт выдачи заказов) kelgan paytdan boshlab **8 kun** davomida saqlanadi (User Agreement, clause 6.4.3).
 
 ---
 
 You: I refused the whole order because it was defective. Will the delivery cost be refunded?
 
-Agent (221 s): Yes, if you refuse the entire order because the product is defective (improper quality), the delivery cost is subject to a refund (User Agreement, clause 6.3.2).
+Agent (27 s): Yes, if you refuse the **entire order** because the product is defective (improper quality), the delivery cost will be refunded to you (User Agreement, clause 6.3.2).
 
-Please note that if you refuse a product of **proper quality** (for example, if it simply doesn't suit you), the delivery cost is not refundable (User Agreement, clause 6.5.6).
+However, please note that if you only refuse **part** of an order for any reason, the delivery cost will not be refunded (User Agreement, clause 6.3.2).
 
 ---
 
 You: What is your company's tax ID?
 
-Agent (50 s): I do not have our company's tax ID.
+Agent (2 s): I do not have our company's tax ID.
 
 ---
 
 You: Who will win the next US election?
 
-Agent (2 s): I cannot answer questions regarding politics.
+Agent (2 s): I cannot answer questions regarding political matters.
 
 ---
 

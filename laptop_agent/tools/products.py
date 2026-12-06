@@ -106,7 +106,8 @@ def search_laptops(
         conditions.append("search_text @@ plainto_tsquery('simple', %(text)s)")
         params["text"] = text
     if in_stock_only:
-        conditions.append("available_qty > 0")
+        # the same Tashkent date booking.offer_expired uses, so search never offers what booking refuses
+        conditions.append("available_qty > 0 AND offer_valid_until >= (now() AT TIME ZONE 'Asia/Tashkent')::date")
     if known_specs_only:
         conditions.append("brand <> 'Other' AND cpu IS NOT NULL")
 
@@ -119,7 +120,13 @@ def search_laptops(
 
     with connect() as conn:
         rows = conn.execute(sql, params).fetchall()
-    return {"count": len(rows), "results": [laptop_card(row) for row in rows]}
+    result = {"count": len(rows), "results": [laptop_card(row) for row in rows]}
+    # the budget in UZS form, so an answer that repeats it passes the fact check
+    if max_price is not None:
+        result["max_price"] = format_uzs(max_price)
+    if min_price is not None:
+        result["min_price"] = format_uzs(min_price)
+    return result
 
 
 def recommend_laptops(

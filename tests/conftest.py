@@ -9,8 +9,9 @@ TEST_OFFER = "SO999000001"
 TEST_SESSION_PREFIX = "test-"
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def database():
+    # not autouse: tests of pure logic (reply classifier, regexes, chunking) run without the database
     migrate()
 
 
@@ -28,7 +29,7 @@ def remove_test_data() -> None:
 
 
 @pytest.fixture
-def make_laptop():
+def make_laptop(database):
     remove_test_data()
 
     def create(stock_qty: int = 1, price_uzs: int = 5_000_000, valid_until: str = "2099-01-01") -> str:
@@ -47,7 +48,7 @@ def make_laptop():
 
 
 @pytest.fixture
-def make_session():
+def make_session(database):
     def create(consent: bool = True) -> str:
         session_id = TEST_SESSION_PREFIX + uuid.uuid4().hex[:8]
         with connect() as conn:

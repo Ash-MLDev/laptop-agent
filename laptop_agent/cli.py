@@ -1,8 +1,8 @@
-# CLI - Talk to the terminal: read what you type, print the answer
+# CLI: read what the client types, print the agent's answer
 
-import logging # log output lib
-import sys # command-line arguments lib
-import uuid # random ids lib
+import logging
+import sys
+import uuid
 
 from laptop_agent.agent import run_turn
 
@@ -24,7 +24,13 @@ def main() -> None:
         if text.lower() in {"exit", "quit"}:
             break
         if text:
-            print(f"\nAgent: {run_turn(session_id, text)}\n") # main function run_turn is here. Referenced from laptop_agent.agent
+            try:
+                answer = run_turn(session_id, text)
+            except Exception:
+                # run_turn handles model errors itself; this catches a database that is down
+                logging.exception("turn failed")
+                answer = "Sorry, the service is unavailable right now. Please try again in a minute."
+            print(f"\nAgent: {answer}\n")
 
 
 if __name__ == "__main__":

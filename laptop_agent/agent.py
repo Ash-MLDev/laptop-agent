@@ -22,7 +22,10 @@ SPACES = str.maketrans({" ": " ", " ": " ", " ": " "})
 # Russian and Uzbek answers write "«User Agreement», пункт 6.6.1" or "6.6.1-band" despite the prompt, so those are checked too.
 CITED_DOCUMENT = "(?:(" + "|".join(re.escape(name) for name in DOCUMENTS.values()) + r")[»\"]?,? )?"
 CLAUSE_LIST = r"\d+(?:\.\d+)*(?:(?:, ?| and | и | va )\d+(?:\.\d+)+)*"
-CITATION = re.compile(CITED_DOCUMENT + rf"(?:(?:clauses?|пункт\w*|п\.) ?({CLAUSE_LIST})|({CLAUSE_LIST})-band)")
+# case-insensitive: "Clause 6.5.5" or "Пункт 9.9" at a sentence start must be checked too
+CITATION = re.compile(
+    CITED_DOCUMENT + rf"(?:(?:clauses?|пункт\w*|п\.) ?({CLAUSE_LIST})|({CLAUSE_LIST})-band)", re.IGNORECASE
+)
 CLAUSE_NUMBER = re.compile(r"\d+(?:\.\d+)*")
 NOT_IN_TERMS = (
     "The shop's trade terms do not answer this question, so I cannot answer it. / "
@@ -34,6 +37,13 @@ CITATION_NOTE = (
     "If the clauses answer the question, rewrite the answer in the client's language, citing each statement in exactly "
     "that form, with the document name in English. If they do not answer it, say that the shop's terms do not cover it."
 )
+# the model sometimes follows the language of earlier messages, so code names the language of the current one
+UZBEK_CYRILLIC = re.compile(r"[ўқғҳ]", re.IGNORECASE)
+CYRILLIC = re.compile(r"[а-яё]", re.IGNORECASE)
+# o'/g' (any apostrophe) before a letter, or q next to a vowel but not "qu": so'm, qancha, nuqson; not "dog's", "unique", "QR"
+# shortcut: an English message with "o'clock" reads as Uzbek; use a language-ID library if real clients hit this
+UZBEK_LATIN = re.compile(r"[og][‘’'ʻʼ`](?![st]\b)[a-z]|(?:[aeiou]q|q[aeio])(?!u)", re.IGNORECASE)
+LANGUAGE_NAMES = {"en": "English", "ru": "Russian", "uz": "Uzbek"}
 EMPTY_ANSWER_NOTE ="System check: your answer to the client was empty. Write the answer to the client now."
 FALLBACK_ERROR = "Sorry, I could not finish this request. Please rephrase it."
 FALLBACK_ANSWER = (
@@ -67,7 +77,7 @@ Trade terms (orders, payment, delivery, pickup points, returns, exchange, defect
 - The documents are Uzum Market's. Uzum's company details (name, tax ID, registration number, address) are not our shop's: if asked for our company details, say you do not have them.
 
 Booking, changing and cancelling:
-- Use prepare_booking, prepare_change and prepare_cancellation. They only prepare a summary; the system shows it to the client and saves nothing until the client replies yes. You never confirm anything yourself and never say a booking is made, changed or cancelled.
+- Use prepare_booking, prepare_change and prepare_cancellation. They only prepare a summary; the system shows it to the client and saves nothing until the client replies yes. You never confirm anything yourself and never say a booking is made, changed or cancelled, or that a confirmation was sent or received.
 - Before prepare_booking you need the offer number, the quantity, the client's full name and phone number (+998XXXXXXXXX). Ask for what is missing; never invent a name or phone.
 - If the client's words match several laptops, list them and ask the client to pick one by offer number. Never guess.
 - More than 3 units of one model cannot be booked (rule P04): explain it and ask the client to lower the quantity.
@@ -92,7 +102,10 @@ TOOLS = [
                     "min_ram_gb": {"type": "number", "description": "Minimum RAM in GB"},
                     "min_storage_gb": {"type": "number", "description": "Minimum storage in GB"},
                     "min_screen": {"type": "number", "description": "Minimum screen size in inches"},
-                    "max_screen": {"type": "number", "description": "Maximum screen size in inches"},
+                    "max_screen": {
+                        "type": "number",
+                        "description": "Maximum screen size in inches. For an exact size set both, e.g. 16-inch: min_screen 16, max_screen 16.9",
+                    },
                     "brand": {"type": "string", "description": "Brand, e.g. Lenovo, HP, Apple"},
                     "text": {
                         "type": "string",
@@ -120,7 +133,10 @@ TOOLS = [
                     "max_price": {"type": "integer", "description": "Budget in UZS, e.g. 8000000"},
                     "min_ram_gb": {"type": "number", "description": "Minimum RAM in GB"},
                     "min_screen": {"type": "number", "description": "Minimum screen size in inches"},
-                    "max_screen": {"type": "number", "description": "Maximum screen size in inches"},
+                    "max_screen": {
+                        "type": "number",
+                        "description": "Maximum screen size in inches. For an exact size set both, e.g. 16-inch: min_screen 16, max_screen 16.9",
+                    },
                     "limit": {"type": "integer", "description": "How many options, default 3"},
                 },
                 "required": ["max_price"],
@@ -308,6 +324,19 @@ def find_unverified_citations(answer: str, tool_outputs: list[str]) -> list[str]
     return unverified
 
 
+def detect_language(text: str) -> str | None:
+    if UZBEK_CYRILLIC.search(text):
+        return "uz"
+    if CYRILLIC.search(text):
+        return "ru"
+    if UZBEK_LATIN.search(text):
+        return "uz"
+    # a name and phone, or "ok", say nothing about the language: the model keeps the conversation's language
+    if len(re.findall(r"[a-z]{2,}", text, re.IGNORECASE)) >= 3:
+        return "en"
+    return None
+
+
 def correction_message(unverified: list[str]) -> str:
     return (
         "System check: these values are not in the tool results of this turn: "
@@ -342,7 +371,12 @@ def run_turn(session_id: str, user_message: str) -> str:
     if "answer" in decision:
         return finish(session_id, decision["answer"])
     prefix = decision.get("prefix", "")
-    user_content = f"{user_message}\n\n({decision['note']})" if "note" in decision else user_message
+    pending = decision.get("pending", "")
+    notes = [decision["note"]] if "note" in decision else []
+    language = detect_language(user_message)
+    if language:
+        notes.append(f"System note: the client wrote in {LANGUAGE_NAMES[language]}; answer in {LANGUAGE_NAMES[language]}.")
+    user_content = "\n\n".join([user_message] + [f"({note})" for note in notes])
 
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
@@ -382,6 +416,8 @@ def run_turn(session_id: str, user_message: str) -> str:
                     # shortcut: a clarifying question after a terms search is refused too; tell them apart if that happens often
                     log.warning("uncited trade-terms answer replaced: %s", answer)
                     answer = NOT_IN_TERMS
+                if pending:
+                    answer = f"{answer}\n\n{pending}"
                 return finish(session_id, answer, prefix)
 
             messages.append(

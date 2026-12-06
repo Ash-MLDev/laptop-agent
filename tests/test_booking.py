@@ -1,7 +1,11 @@
 import threading
+from types import SimpleNamespace
 
+from laptop_agent import agent
 from laptop_agent.confirmation import classify_reply, handle_reply
+from laptop_agent.conversation import save_message
 from laptop_agent.db import connect
+from laptop_agent.tools.products import search_laptops
 from laptop_agent.staff import complete_booking
 from laptop_agent.tools.booking import (
     expire_bookings,
@@ -69,8 +73,27 @@ def test_yes_to_summary_creates_booking(make_laptop, make_session):
 def test_vague_reply_books_nothing(make_laptop, make_session):
     offer_no, session_id = make_laptop(), make_session()
     summary = prepare_booking(session_id, offer_no, 1, NAME, PHONE, "en")["summary"]
-    assert handle_reply(session_id, "sounds good, but…", summary) is None
+    assert handle_reply(session_id, "sounds good, but…", summary) == {"pending": summary}
     assert count_bookings(offer_no) == 0
+
+
+def test_yes_after_a_vague_reply_books(monkeypatch, make_laptop, make_session):
+    # the live demo bug: after "maybe" the model's reply hid the summary, so the next yes confirmed nothing
+    offer_no, session_id = make_laptop(), make_session()
+    summary = prepare_booking(session_id, offer_no, 1, NAME, PHONE, "en")["summary"]
+    save_message(session_id, "assistant", summary)
+    monkeypatch.setattr(agent, "chat", lambda messages, tools: SimpleNamespace(content='Please reply "yes" or "no".', tool_calls=None))
+    assert agent.run_turn(session_id, "maybe").endswith(summary)
+    assert count_bookings(offer_no) == 0
+    assert agent.run_turn(session_id, "yes").startswith("Booked.")
+    assert count_bookings(offer_no) == 1
+
+
+def test_search_hides_expired_offers_and_echoes_budget(make_laptop):
+    offer_no = make_laptop(valid_until="2026-01-01")
+    result = search_laptops(text="Testbrand", max_price=6_000_000)
+    assert offer_no not in [card["offer_no"] for card in result["results"]]
+    assert result["max_price"] == "6 000 000 UZS"
 
 
 def test_no_declines_summary(make_laptop, make_session):

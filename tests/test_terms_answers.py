@@ -97,3 +97,26 @@ def test_every_clause_of_a_cited_list_is_checked():
     evidence = ['{"clauses": [{"document": "User Agreement", "clause": "6.6.3", "text": "..."}]}']
     answer = "(User Agreement, clause 6.6.3, 6.6.4), clauses 6.6.3 and 6.6.9. Per clause 6.6.3, 14 days."
     assert agent.find_unverified_citations(answer, evidence) == ["User Agreement, clause 6.6.4", "clause 6.6.9"]
+
+
+def test_language_of_the_current_message_is_detected():
+    for text in ["I bought a laptop but don't like it. Can I return it?", "Is the QR code unique? My dog's laptop broke."]:
+        assert agent.detect_language(text) == "en"
+    for text in ["Какой у вас график работы?", "да, бронируйте"]:
+        assert agent.detect_language(text) == "ru"
+    for text in [
+        "Talabaman, byudjetim 8 mln so'm, asosan Word va Zoom uchun.",
+        "Buyurtmam topshirish punktida qancha vaqt kutadi?",
+        "Noutbukimda nuqson bor. Nimani talab qila olaman?",
+        "Kompaniyangizning STIR raqami qanday?",
+        "Менга ноутбук керак, қанча туради?",
+    ]:
+        assert agent.detect_language(text) == "uz"
+    for text in ["Aziz Karimov, +998901234567", "yes", "SO29466784"]:
+        assert agent.detect_language(text) is None
+
+
+def test_capitalised_citations_are_checked():
+    evidence = ['{"clauses": [{"document": "User Agreement", "clause": "6.5.5", "text": "..."}]}']
+    answer = "Clause 6.5.5 of the User Agreement applies. Пункт 9.9 тоже."
+    assert agent.find_unverified_citations(answer, evidence) == ["clause 9.9"]

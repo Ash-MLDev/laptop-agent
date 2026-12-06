@@ -181,15 +181,17 @@ def refresh_summary(session_id: str, action: dict) -> str:
 
 def handle_reply(session_id: str, text: str, last_assistant: str) -> dict | None:
     reply = classify_reply(text)
-    if reply is None:
-        return None
-
     with connect() as conn:
         action = conn.execute(LATEST_PENDING_ACTION, (CONFIRMATION_TTL_MINUTES, session_id)).fetchone()
         if action is None:
             return None
 
-        if action["shown_text"] not in last_assistant:
+        shown = action["shown_text"] in last_assistant
+        if reply is None:
+            # a vague reply: the summary is shown again under the answer, so the next yes still matches it
+            return {"pending": action["shown_text"]} if shown and not action["is_stale"] else None
+
+        if not shown:
             # the yes/no answers a later question, not this summary: let the model handle it
             close_action(conn, action, "superseded")
             return None

@@ -26,6 +26,10 @@ python -m laptop_agent.ingest.warehouse    # Excel -> laptops + policies (cleane
 python -m laptop_agent.ingest.trade_terms  # PDF -> clauses + embeddings (takes a few minutes)
 ```
 
+Hardware: the two models stay loaded together with about 18 GB of GPU memory. With 16 GB, Ollama swaps them on every
+trade-terms question, so those answers take 2-3 minutes: the agent is working, not stuck. Product and booking answers
+take seconds either way.
+
 ## Run
 
 ```bash
@@ -36,7 +40,7 @@ python -m laptop_agent.cli <session_id>    # continue a conversation after a res
 Other commands:
 
 ```bash
-pytest                                     # 43 tests; 11 of them (pure logic) also run without the database
+pytest                                     # 45 tests; 12 of them (pure logic) also run without the database
 python -m evals.trade_terms                # retrieval rank of the expected clause, sample questions 13-18 in en/ru/uz
 python -m evals.trade_terms --agent        # the same questions through the full agent (about 10 minutes)
 python -m laptop_agent.staff complete BK-XXXXXX   # shop staff: client paid and collected, stock goes down
@@ -109,7 +113,8 @@ writing bookings, what the summary says, and which facts reach the client.
 | Path | Job |
 |---|---|
 | `laptop_agent/cli.py` | Terminal chat loop |
-| `laptop_agent/agent.py` | System prompt, tool list, agent loop, fact and citation checks |
+| `laptop_agent/agent.py` | Agent loop, fact and citation checks, language note |
+| `laptop_agent/prompt.py` | System prompt and the tool definitions the model sees |
 | `laptop_agent/confirmation.py` | Yes/no classification and executing confirmed actions (create, change, cancel, consent) |
 | `laptop_agent/tools/products.py` | Search, recommend, details, compare, alternatives, policies |
 | `laptop_agent/tools/booking.py` | Validation and summaries for booking, change and cancellation; booking lookup; expiry |

@@ -112,6 +112,9 @@ def test_language_of_the_current_message_is_detected():
         "Менга ноутбук керак, қанча туради?",
     ]:
         assert agent.detect_language(text) == "uz"
+    # Uzbek without o'/g'/q is not English: the model keeps the conversation's language
+    for text in ["Salom, menga noutbuk kerak", "Assalomu alaykum, Lenovo bormi?", "Menga arzon noutbuk kerak, byudjetim 7 million"]:
+        assert agent.detect_language(text) is None
     for text in ["Aziz Karimov, +998901234567", "yes", "SO29466784"]:
         assert agent.detect_language(text) is None
 
@@ -120,3 +123,8 @@ def test_capitalised_citations_are_checked():
     evidence = ['{"clauses": [{"document": "User Agreement", "clause": "6.5.5", "text": "..."}]}']
     answer = "Clause 6.5.5 of the User Agreement applies. Пункт 9.9 тоже."
     assert agent.find_unverified_citations(answer, evidence) == ["clause 9.9"]
+
+
+def test_lowercase_document_name_is_verified():
+    evidence = ['{"document": "User Agreement", "clause": "6.5.1", "text": "..."}']
+    assert agent.find_unverified_citations("Yes (user agreement, clause 6.5.1).", evidence) == []

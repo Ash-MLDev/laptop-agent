@@ -275,3 +275,13 @@ def test_summary_written_by_the_model_is_never_shown(monkeypatch, make_laptop, m
     monkeypatch.setattr(agent, "chat", lambda messages, tools: SimpleNamespace(content=fake, tool_calls=None))
     assert agent.run_turn(session_id, "Book it") == agent.FALLBACK_ANSWER
     assert count_bookings(offer_no) == 0
+
+
+def test_status_answer_with_a_summary_heading_is_shown(monkeypatch, make_session):
+    # "Bron ma'lumotlari:" means "Booking details:": after my_bookings it is a status answer, not a written summary
+    session_id = make_session()
+    status_call = SimpleNamespace(id="call-1", function=SimpleNamespace(name="my_bookings", arguments="{}"))
+    answer = "Bron ma'lumotlari:\n- Bronlar topilmadi."
+    replies = iter([SimpleNamespace(content="", tool_calls=[status_call]), SimpleNamespace(content=answer, tool_calls=None)])
+    monkeypatch.setattr(agent, "chat", lambda messages, tools: next(replies))
+    assert agent.run_turn(session_id, "Bronim qanday?") == answer

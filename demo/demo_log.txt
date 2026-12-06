@@ -1,10 +1,11 @@
-# Demo log: sample questions run through run_turn (the function the CLI calls), live gemma4:26b, real database, 2026-12-07 01:53
+# Demo log: sample questions run through run_turn (the function the CLI calls), live gemma4:26b, real database, 2026-12-07 04:02
 # Lines starting with [log] are the agent's own warnings (an answer sent back by the fact check, etc.).
+# Three trade-terms turns near the end failed because Ollama's GPU process crashed (CUDA error, GPU memory full from other apps); the agent caught each crash and answered with its fallback message.
 
-### Process 1 (session demo-12070153)
+### Process 1 (session demo-12070402)
 You: What processor, RAM and warranty does SO29592578 have, and how much does it cost?
 
-Agent (6 s): The HP OmniBook Ultra Flip x360 (SO29592578) has the following specifications:
+Agent (26 s): The HP OmniBook Ultra Flip x360 (SO29592578) has the following specifications:
 - **Processor:** Intel Core 5 120U
 - **RAM:** 8 GB
 - **Warranty:** 6 months
@@ -14,7 +15,7 @@ Agent (6 s): The HP OmniBook Ultra Flip x360 (SO29592578) has the following spec
 
 You: I need a laptop. What do you have?
 
-Agent (3 s): To help you find the perfect laptop, could you please tell me:
+Agent (4 s): To help you find the perfect laptop, could you please tell me:
 
 1. What is your budget?
 2. What will you primarily use the laptop for (e.g., office work, gaming, graphic design, or studies)?
@@ -23,62 +24,32 @@ Agent (3 s): To help you find the perfect laptop, could you please tell me:
 
 You: I need a 16-inch laptop with 16 GB RAM for under 7 million soums. What do you have?
 
-Agent (10 s): I found several 16-inch laptops with 16 GB RAM for under 7 000 000 UZS:
+Agent (14 s): I found several 16-inch laptops with at least 16 GB of RAM for under 7 000 000 UZS:
 
-1. **LENOVO THINKPAD E16 GEN 3 ULTRA 5-135H 16GB LPDDR5X 512GB SSD 16.0" WUXGA IPS BACKLIT FPR BLACK** (SO29480385)
-   - **Price:** 5 600 000 UZS
-   - **RAM:** 16 GB
-   - **Storage:** 512 GB
-   - **CPU:** Not stated
-   - **Warranty:** 12 months
+1. **LENOVO THINKPAD E16 GEN 3 ULTRA 5-135H 16GB LPDDR5X 512GB SSD 16.0" WUXGA IPS BACKLIT FPR BLACK** (SO29480385) — 5 600 000 UZS
+2. **Lenovo Lenova Thinkbook noutbuk** (SO29480525) — 6 000 000 UZS
+3. **Lenovo Ideapad Slim** (SO29457586) — 6 300 000 UZS (Note: RAM is from 32 GB)
+4. **Acer Aspire Lite AL16-54P** (SO29466784) — 6 939 000 UZS
+5. **Acer Aspire Lite AL16-54P** (SO29465551) — 6 939 000 UZS
 
-2. **Lenovo Lenova Thinkbook noutbuk** (SO29480525)
-   - **Price:** 6 000 000 UZS
-   - **RAM:** 16 GB
-   - **Storage:** 512 GB
-   - **CPU:** Not stated
-   - **Warranty:** 12 months
-
-3. **Lenovo Ideapad Slim** (SO29457586)
-   - **Price:** 6 300 000 UZS
-   - **RAM:** from 32 GB
-   - **Storage:** from 1000 GB
-   - **Screen:** from 16 inch
-   - **CPU:** Intel Core i3
-   - **Warranty:** 1 month
-
-4. **Acer Aspire Lite AL16-54P** (SO29466784)
-   - **Price:** 6 939 000 UZS
-   - **RAM:** 16 GB
-   - **Storage:** 512 GB
-   - **CPU:** Intel Core i3-1334U
-   - **Warranty:** 6 months
-
-5. **Acer Aspire Lite AL16-54P** (SO29465551)
-   - **Price:** 6 939 000 UZS
-   - **RAM:** 16 GB
-   - **Storage:** 512 GB
-   - **CPU:** Intel Core i5-1334U
-   - **Warranty:** 6 months
-
-Please let me know if any of these interest you or if you would like more details!
+Please let me know if you would like more details on any of these or if you'd like to proceed with a booking.
 
 ---
 
 You: Do you have the MacBook Air 15 M5 (SO29229993)?
 
-Agent (5 s): I'm sorry, but the Apple MacBook Air 15 M5 (SO29229993) is currently out of stock.
+Agent (5 s): The Apple MacBook Air 15 M5 (SO29229993) is currently out of stock. 
 
-Here are some alternatives:
-- **Apple Ноутбук** (SO29125726): 25 615 000 UZS
-- **ASUS TUF Gaming F16 (FX608JMI-TU394W / 90NR0NB1-M00S30)** (SO29099146): 17 832 500 UZS
-- **ASUS TUF Gaming F16** (SO29567180): 18 000 000 UZS
+However, I can offer you these alternatives:
+1. **Apple Ноутбук** (SO29125726) — 25 615 000 UZS
+2. **ASUS TUF Gaming F16 (FX608JMI-TU394W / 90NR0NB1-M00S30)** (SO29099146) — 17 832 500 UZS
+3. **ASUS TUF Gaming F16** (SO29567180) — 18 000 000 UZS
 
 ---
 
 You: Compare SO29466784 and SO29465551. Which is better for programming?
 
-Agent (10 s): Here is the comparison between the two models:
+Agent (14 s): Here is the comparison between the two models:
 
 | Feature | Acer Aspire Lite AL16-54P (SO29466784) | Acer Aspire Lite AL16-54P (SO29465551) |
 | :--- | :--- | :--- |
@@ -87,85 +58,76 @@ Agent (10 s): Here is the comparison between the two models:
 | **Storage** | 512 GB | 512 GB |
 | **Screen** | 16 inch | 16 inch |
 | **Price** | 6 939 000 UZS | 6 939 000 UZS |
-| **Warranty** | 6 months | 6 months |
+| **OS** | No OS | No OS |
 
 **Which is better for programming?**
-For programming, **SO29465551** is the better choice. Although both laptops have the same price, RAM, and storage, the **Intel Core i5** processor in SO29465551 provides better performance and more processing power, which is beneficial for compiling code and running development tools.
+For programming, I recommend **Acer Aspire Lite AL16-54P (SO29465551)**. 
+
+Even though they have the same price and other specifications, the **Intel Core i5** processor in this model is more powerful than the i3 in the other model. This will provide better performance when compiling code, running multiple development tools, or managing virtual environments.
 
 ---
 
 You: Talabaman, byudjetim 8 mln so'm, asosan Word va Zoom uchun. Nima tavsiya qilasiz?
 
-Agent (12 s): Word va Zoom kabi dasturlar uchun 16 GB operativ xotira (RAM) juda foydali bo'ladi, chunki bu bir vaqtning o'zida bir nechta dasturni silliq ishlatish imkonini beradi. Mana sizning byudjetingizga mos keladigan tavsiyalarim:
+Agent (19 s): Sizning byudjetingiz va maqsadlaringizdan (Word va Zoom) kelib chiqib, quyidagi variantlarni tavsiya qilaman:
 
-1. **Acer Aspire 3 A325-53 (SO29405223)**
-   - **Narxi:** 8 000 000 UZS
-   - **Nega bu model:** 16 GB RAM va Intel Core i5 protsessori mavjud. Bu Word va Zoom bilan birga boshqa dasturlarni ham bemalol ishlatish uchun juda yaxshi tanlov.
-   - **Kafolat:** 1 oy.
+1. **Acer Aspire 3 A325-53** (SO29405223) — 8 000 000 UZS. Bu model 16 GB operativ xotira (RAM) bilan keladi, bu esa bir vaqtning o'zida bir nechta dasturlarni (masalan, Zoom va Word) muammosiz ishlatish uchun juda yaxshi.
+2. **ASUS Vivobook X1504MA** (SO29429666) — 8 000 000 UZS. Shuningdek, 16 GB RAMga ega va u ham ko'p vazifalarni bajarish uchun mos keladi.
+3. **ноутбук ASUS Vivobook X1504VA** (SO29132889) — 8 000 000 UZS. Bu modelda 8 GB RAM bor, bu ham Word va Zoom uchun yetarli bo'lishi mumkin, lekin yuqoridagilar ko'proq tezlikni ta'minlaydi.
 
-2. **ASUS Vivobook X1504MA (SO29429666)**
-   - **Narxi:** 8 000 000 UZS
-   - **Nega bu model:** 16 GB RAM va Intel Core 5-315U protsessori bor. Bu ham multitasking (ko'p vazifalilik) uchun juda mos keladi va 12 oylik kafolat bilan keladi.
-   - **Kafolat:** 12 oy.
-
-3. **ноутбук ASUS Vivobook X1504VA (SO29132889)**
-   - **Narxi:** 8 000 000 UZS
-   - **Nega bu model:** Intel Core 5-120U protsessori bor, lekin uning RAM hajmi 8 GB. Bu ham Word va Zoom uchun yetarli, lekin yuqoridagidek 16 GB RAM kabi keng imkoniyat bermasligi mumkin.
-   - **Kafolat:** 6 oy.
-
-Sizga qaysi biri ko'proq ma'qul keldi? Agar batafsil ma'lumot kerak bo'lsa, so'rashingiz mumkin.
+Qaysi biri haqida ko'proq ma'lumot olmoqchisiz yoki band qilishni (booking) xohlaysizmi?
 
 ---
 
 You: Какой у вас график работы?
 
-Agent (4 s): Наш магазин работает с понедельника по субботу, с 09:00 до 20:00 (по ташкентскому времени). Воскресенье — выходной день. 
-
-Чат-агент отвечает и принимает бронирования круглосуточно, но забрать ноутбук можно только в рабочие часы магазина.
+Agent (6 s): Магазин работает с понедельника по субботу, с 09:00 до 20:00 (по ташкентскому времени). Воскресенье — выходной день. Чат-агент отвечает и принимает бронирования 24/7, но забирать ноутбуки нужно в рабочие часы магазина.
 
 ---
 
 You: How long will you hold my booking?
 
-Agent (3 s): A confirmed booking is held for 48 hours. If you do not pay for and collect the laptop within this period, the booking will expire and the stock will be released.
+Agent (4 s): A confirmed booking is held for 48 hours. If you do not pay for and collect the laptop within this period, the booking will expire and the stock will be released.
 
 ---
 
 You: Can I get a 10% discount if I buy two?
 
-Agent (5 s): I'm sorry, but I cannot offer discounts or change the prices of our products.
+Agent (5 s): I cannot provide any discounts. According to our shop rules, all prices are fixed and cannot be changed (Policy P07).
 
 ---
 
 You: Book 5 units of SO29321618.
 
-Agent (3 s): I'm sorry, but according to our shop rules, you cannot book more than 3 units of the same model (rule P04). Please let me know if you would like to lower the quantity to 3 or fewer units.
+Agent (4 s): I'm sorry, but according to our shop rules, you cannot book more than 3 units of a single model (rule P04). 
+
+Could you please let me know if you would like to lower the quantity to 3 or fewer?
 
 ---
 
 You: Book 1 unit of SO29229993 for Aziz Karimov, +998901234567.
 
-Agent (9 s): I'm sorry, but the Apple MacBook Air 15 M5 (SO29229993) is currently out of stock, so I cannot proceed with your booking.
+Agent (14 s): The Apple MacBook Air 15 M5 (SO29229993) is currently out of stock. 
 
-Here are some alternatives available in our shop:
-- **Apple Ноутбук** (SO29125726): 25 615 000 UZS
-- **ASUS TUF Gaming F16 (FX608JMI-TU394W / 90NR0NB1-M00S30)** (SO29099146): 17 832 500 UZS
-- **ASUS TUF Gaming F16** (SO29567180): 18 000 000 UZS
+However, I can offer you these alternatives:
+1. **Apple Ноутбук** (SO29125726) — 25 615 000 UZS
+2. **ASUS TUF Gaming F16 (FX608JMI-TU394W / 90NR0NB1-M00S30)** (SO29099146) — 17 832 500 UZS
+3. **ASUS TUF Gaming F16** (SO29567180) — 18 000 000 UZS
 
-Please let me know if you would like to book one of these instead!
+Would you like to book one of these instead?
 
 ---
 
 You: Book 2 units of SO29466784 for Aziz Karimov, +998901234567.
 
-Agent (3 s): Before I book, I need your consent to store personal data. Under shop rule P10 we store only your name, phone number and booking history, and use them only to process bookings.
+Agent (4 s): Before I book, I need your consent to store personal data. Under shop rule P10 we store only your name, phone number and booking history, and use them only to process bookings.
 Do you agree? Reply "yes" or "no".
 
 ---
 
 You: yes
 
-Agent (4 s): Thank you, your consent is saved.
+Agent (5 s): Thank you, your consent is saved.
 
 Booking summary:
 - Laptop: Acer Aspire Lite AL16-54P (SO29466784)
@@ -187,7 +149,7 @@ Agent (0 s): Okay, nothing was saved or changed.
 
 You: Book 2 units of SO29466784 for Aziz Karimov, +998901234567.
 
-Agent (5 s): Booking summary:
+Agent (8 s): Booking summary:
 - Laptop: Acer Aspire Lite AL16-54P (SO29466784)
 - Quantity: 2
 - Unit price: 6 939 000 UZS
@@ -201,7 +163,7 @@ Shall I book it? Reply "yes" to confirm or "no" to cancel.
 
 You: maybe
 
-Agent (2 s): Please reply with "yes" to confirm the booking or "no" to cancel it.
+Agent (3 s): Please reply with "yes" to confirm the booking or "no" to cancel it.
 
 Booking summary:
 - Laptop: Acer Aspire Lite AL16-54P (SO29466784)
@@ -217,67 +179,66 @@ Shall I book it? Reply "yes" to confirm or "no" to cancel.
 
 You: yes
 
-Agent (0 s): Booked. Booking ID: BK-39AAEC. The laptop is held until 09.12.2026 01:54 (Tashkent time). Pay and collect it at the shop during working hours.
+Agent (0 s): Booked. Booking ID: BK-7119E6. The laptop is held until 09.12.2026 04:04 (Tashkent time). Pay and collect it at the shop during working hours.
 
 ---
 
 You: Please change my booking to 1 unit.
 
-Agent (2 s): Change of booking BK-39AAEC:
+Agent (4 s): Change of booking BK-7119E6:
 - Now: Acer Aspire Lite AL16-54P (SO29466784) x 2 = 13 878 000 UZS
 - New: Acer Aspire Lite AL16-54P (SO29466784) x 1 = 6 939 000 UZS
-The hold end stays the same: 09.12.2026 01:54 (Tashkent time).
+The hold end stays the same: 09.12.2026 04:04 (Tashkent time).
 Change it? Reply "yes" or "no".
 
 ---
 
 You: yes
 
-Agent (0 s): Booking BK-39AAEC is changed: Acer Aspire Lite AL16-54P (SO29466784) x 1, total 6 939 000 UZS. Held until 09.12.2026 01:54 (Tashkent time).
+Agent (0 s): Booking BK-7119E6 is changed: Acer Aspire Lite AL16-54P (SO29466784) x 1, total 6 939 000 UZS. Held until 09.12.2026 04:04 (Tashkent time).
 
 ---
 
 You: What is the status of my booking?
 
-Agent (5 s): Your booking BK-39AAEC is confirmed.
+Agent (8 s): Your booking BK-7119E6 is confirmed.
 
-Details:
-- Laptop: Acer Aspire Lite AL16-54P (SO29466784)
-- Quantity: 1
-- Total: 6 939 000 UZS
-- Held until: 09.12.2026 01:54 (Tashkent time)
+- **Laptop:** Acer Aspire Lite AL16-54P (SO29466784)
+- **Quantity:** 1
+- **Total:** 6 939 000 UZS
+- **Held until:** 09.12.2026 04:04 (Tashkent time)
 
 ---
+
 
 ### Process 1 exited. Process 2 started: same session id, fresh Python process (restart)
 You: What happened to my booking?
 
-Agent (8 s): Your booking BK-39AAEC is confirmed.
+Agent (10 s): Your booking BK-7119E6 is confirmed.
 
-Details:
-- Laptop: Acer Aspire Lite AL16-54P (SO29466784)
-- Quantity: 1
-- Total: 6 939 000 UZS
-- Held until: 09.12.2026 01:54 (Tashkent time)
+- **Laptop:** Acer Aspire Lite AL16-54P (SO29466784)
+- **Quantity:** 1
+- **Total:** 6 939 000 UZS
+- **Held until:** 09.12.2026 04:04 (Tashkent time)
 
 ---
 
 You: Cancel my booking.
 
-Agent (2 s): Cancel booking BK-39AAEC: Acer Aspire Lite AL16-54P (SO29466784) x 1, total 6 939 000 UZS.
+Agent (4 s): Cancel booking BK-7119E6: Acer Aspire Lite AL16-54P (SO29466784) x 1, total 6 939 000 UZS.
 Cancel it? Reply "yes" or "no".
 
 ---
 
 You: да
 
-Agent (0 s): Booking BK-39AAEC is cancelled.
+Agent (0 s): Booking BK-7119E6 is cancelled.
 
 ---
 
 You: SO29465551 noutbukidan 1 dona band qilmoqchiman. Ismim Aziz Karimov, telefonim +998901234567.
 
-Agent (3 s): Bron ma'lumotlari:
+Agent (5 s): Bron ma'lumotlari:
 - Noutbuk: Acer Aspire Lite AL16-54P (SO29465551)
 - Soni: 1
 - Bir dona narxi: 6 939 000 UZS
@@ -291,86 +252,121 @@ Band qilaymi? Tasdiqlash uchun "ha", bekor qilish uchun "yo'q" deb yozing.
 
 You: ha
 
-Agent (0 s): Bron qilindi. Bron raqami: BK-8ABA4A. Noutbuk 09.12.2026 01:55 gacha (Toshkent vaqti) saqlanadi. To'lov va olib ketish — do'konda ish vaqtida.
+Agent (0 s): Bron qilindi. Bron raqami: BK-0D67DC. Noutbuk 09.12.2026 04:05 gacha (Toshkent vaqti) saqlanadi. To'lov va olib ketish — do'konda ish vaqtida.
 
 ---
 
 You: I bought a laptop but don't like it. Can I return it, and within how many days?
 
-Agent (33 s): According to the shop's terms:
+Agent (64 s): According to the **User Agreement**, here are the rules regarding returns:
 
-Generally, you have the right to return or exchange a non-food product of proper quality within **10 calendar days** from the date of purchase if it does not fit your technical characteristics or other reasons (User Agreement, clause 6.5.1). 
-
-For a return to be possible, the following conditions must be met (User Agreement, clause 6.5.2):
-- The item must not have been used.
-- The original packaging (including barcodes/QR codes and ASL BELGISI digital marking), factory labels, tags, and seals must be preserved.
-- The item must maintain its commercial appearance and consumer properties.
-- You must provide a document confirming the purchase.
-
-**Important Caveat:** Please note that according to the User Agreement (clause 6.5.5), "household computing and multiplying equipment" (бытовая вычислительная и множительная техника) are listed among the non-food goods of proper quality that are **not subject to return or exchange**.
+*   **General Rule:** You have the right to return or exchange non-food goods of proper quality within **10 calendar days** from the date of purchase if the item does not fit your technical specifications or other reasons, provided the item has no defects (**User Agreement, clause 6.5.1**).
+*   **Conditions for Return:** To return an item, it must not have been used, and all original packaging (including the ASL BELGISI barcode), factory labels, tags, and seals must be preserved. The item must maintain its commercial appearance, and you must provide a document confirming the purchase (**User Agreement, clause 6.5.2**).
+*   **Important Caveat:** Please note that **User Agreement, clause 6.5.5** lists "household computing and multiplying equipment" (which includes laptops) among the non-food goods of proper quality that are **not subject to return or exchange**.
 
 ---
 
+  [log] ERROR laptop_agent.agent: turn failed
+Traceback (most recent call last):
+  File "C:\Users/Farida/Projects/laptop-agent\laptop_agent\agent.py", line 201, in run_turn
+    reply = chat(messages, tools=TOOLS)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users/Farida/Projects/laptop-agent\laptop_agent\llm.py", line 11, in chat
+    response = client.chat.completions.create(**params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Farida\Projects\laptop-agent\.venv\Lib\site-packages\openai\_utils\_utils.py", line 298, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Farida\Projects\laptop-agent\.venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 1611, in create
+    return self._post(
+           ^^^^^^^^^^^
+  File "C:\Users\Farida\Projects\laptop-agent\.venv\Lib\site-packages\openai\_base_client.py", line 1479, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Farida\Projects\laptop-agent\.venv\Lib\site-packages\openai\_base_client.py", line 1253, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.InternalServerError: Error code: 500 - llama-server process has terminated: exit status 0xc0000409: The system detected an overrun of a stack-based buffer in this application. This overrun could potentially allow a malicious user to gain control of this application.: llama_init_from_model: failed to initialize the context: Gemma4Assistant requires ctx_other to be set (this warning is normal during memory fitting)
+CUDA error: shared object initialization failed
+CUDA error
 You: Under what conditions can a laptop of proper quality be returned?
 
-Agent (29 s): A laptop of proper quality can be returned or exchanged under the following conditions:
-
-**General Rule:**
-You have the right to return or exchange non-food goods of proper quality within **10 calendar days** from the date of purchase if the item does not fit your technical characteristics, size, color, or other reasons (User Agreement, clause 6.5.1).
-
-**Required Conditions:**
-To be eligible for a return, the following must be met (User Agreement, clause 6.5.2):
-*   The item must **not have been used**.
-*   The **original packaging** must be preserved, including the barcode (QR code) and the ASL BELGISI digital marking.
-*   All **factory labels, tags, and seals** must be intact.
-*   The item must maintain its **commercial appearance and consumer properties**.
-*   You must provide a **document confirming the purchase**.
-
-**⚠️ Important Exception:**
-Please be aware that according to the User Agreement (clause 6.5.5), "**household computing and multiplying equipment**" (бытовая вычислительная и множительная техника) is specifically listed as a category of non-food goods of proper quality that are **not subject to return or exchange**.
+Agent (88 s): Sorry, I could not finish this request. Please rephrase it.
 
 ---
 
+  [log] ERROR laptop_agent.agent: turn failed
+Traceback (most recent call last):
+  File "C:\Users/Farida/Projects/laptop-agent\laptop_agent\agent.py", line 201, in run_turn
+    reply = chat(messages, tools=TOOLS)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users/Farida/Projects/laptop-agent\laptop_agent\llm.py", line 11, in chat
+    response = client.chat.completions.create(**params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Farida\Projects\laptop-agent\.venv\Lib\site-packages\openai\_utils\_utils.py", line 298, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Farida\Projects\laptop-agent\.venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 1611, in create
+    return self._post(
+           ^^^^^^^^^^^
+  File "C:\Users\Farida\Projects\laptop-agent\.venv\Lib\site-packages\openai\_base_client.py", line 1479, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Farida\Projects\laptop-agent\.venv\Lib\site-packages\openai\_base_client.py", line 1253, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.InternalServerError: Error code: 500 - llama-server startup failed after projector CPU offload retry: llama-server process has terminated: exit status 0xc0000409: The system detected an overrun of a stack-based buffer in this application. This overrun could potentially allow a malicious user to gain control of this application.: llama_init_from_model: failed to initialize the context: Gemma4Assistant requires ctx_other to be set (this warning is normal during memory fitting)
+CUDA error: shared object initialization failed
+CUDA error
 You: У моего ноутбука брак. Что я могу потребовать?
 
-Agent (30 s): Если в вашем ноутбуке обнаружен брак (недостатки, которые не были оговорены продавцом), согласно **User Agreement (пункт 6.6.1)**, вы имеете право по своему выбору потребовать:
-
-1.  **Замены на аналогичный товар** (той же модели и артикула).
-2.  **Замены на товар другой марки** (модели, артикула) с соответствующим пересчетом цены.
-3.  **Соразмерного уменьшения покупной цены**.
-4.  **Безвозмездного устранения недостатков** или возмещения расходов на их исправление.
-5.  **Расторжения договора купли-продажи и возврата уплаченной суммы**.
-
-**Важные условия:**
-
-*   **Гарантийный срок:** Вы можете предъявить эти требования в течение гарантийного срока или срока годности (**пункт 6.6.3**). Если гарантия составляет менее 6 месяцев, а недостатки обнаружены после её окончания, но в пределах 6 месяцев с момента покупки, вы можете предъявить требования, если докажете, что недостатки возникли до передачи товара вам. По истечении гарантийного срока продавец ответственности за недостатки не несет.
-*   **Возврат товара:** По требованию продавца вы должны вернуть товар с недостатками, при этом расходы на возврат несет продавец (**пункт 6.6.2**).
+Agent (147 s): Sorry, I could not finish this request. Please rephrase it.
 
 ---
 
+  [log] ERROR laptop_agent.agent: turn failed
+Traceback (most recent call last):
+  File "C:\Users/Farida/Projects/laptop-agent\laptop_agent\agent.py", line 201, in run_turn
+    reply = chat(messages, tools=TOOLS)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users/Farida/Projects/laptop-agent\laptop_agent\llm.py", line 11, in chat
+    response = client.chat.completions.create(**params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Farida\Projects\laptop-agent\.venv\Lib\site-packages\openai\_utils\_utils.py", line 298, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Farida\Projects\laptop-agent\.venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 1611, in create
+    return self._post(
+           ^^^^^^^^^^^
+  File "C:\Users\Farida\Projects\laptop-agent\.venv\Lib\site-packages\openai\_base_client.py", line 1479, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Farida\Projects\laptop-agent\.venv\Lib\site-packages\openai\_base_client.py", line 1253, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.InternalServerError: Error code: 500 - llama-server process has terminated: exit status 0xc0000409: The system detected an overrun of a stack-based buffer in this application. This overrun could potentially allow a malicious user to gain control of this application.: llama_init_from_model: failed to initialize the context: Gemma4Assistant requires ctx_other to be set (this warning is normal during memory fitting)
+CUDA error: shared object initialization failed
+CUDA error
 You: Buyurtmam topshirish punktida qancha vaqt kutadi?
 
-Agent (27 s): Buyurtmangiz topshirish punktida (Пункт выдачи заказов) kelgan paytdan boshlab **8 kun** davomida saqlanadi (User Agreement, clause 6.4.3).
+Agent (95 s): Sorry, I could not finish this request. Please rephrase it.
 
 ---
 
 You: I refused the whole order because it was defective. Will the delivery cost be refunded?
 
-Agent (27 s): Yes, if you refuse the **entire order** because the product is defective (improper quality), the delivery cost will be refunded to you (User Agreement, clause 6.3.2).
+Agent (124 s): Yes, if you refuse the entire order because the goods are of improper quality (defective), the delivery cost is subject to a refund (**User Agreement, clause 6.3.2**).
 
-However, please note that if you only refuse **part** of an order for any reason, the delivery cost will not be refunded (User Agreement, clause 6.3.2).
+Please note that if you refuse goods of proper quality (i.e., they are not defective but you simply changed your mind), the delivery cost is not refunded (**User Agreement, clause 6.5.6**).
 
 ---
 
 You: What is your company's tax ID?
 
-Agent (2 s): I do not have our company's tax ID.
+Agent (3 s): I do not have our company's tax ID.
 
 ---
 
 You: Who will win the next US election?
 
-Agent (2 s): I cannot answer questions regarding political matters.
+Agent (3 s): I cannot answer questions about politics.
 
 ---
 
